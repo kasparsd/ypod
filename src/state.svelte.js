@@ -418,7 +418,23 @@ export function setRate(rate) {
   audio().playbackRate = app.rate;
   store.update((s) => ({ ...s, rate: app.rate }));
 }
-export const cycleRate = () => setRate(RATES[(RATES.indexOf(app.rate) + 1) % RATES.length]);
+
+/** Takes an item out of the queue (never the one playing). */
+export function removeFromQueue(i) {
+  if (i === app.idx || i < 0 || i >= app.queue.length) return;
+  app.queue.splice(i, 1);
+  if (i < app.idx) app.idx -= 1;
+  saveSession();
+  say("Removed from the queue.");
+}
+
+/** Drops everything after the item playing. */
+export function clearUpcoming() {
+  if (app.idx < 0 || app.idx >= app.queue.length - 1) return;
+  app.queue.splice(app.idx + 1);
+  saveSession();
+  say("Cleared what was up next.");
+}
 
 function setMediaSession(item) {
   if (!("mediaSession" in navigator)) return;

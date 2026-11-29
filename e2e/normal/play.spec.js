@@ -102,7 +102,7 @@ test("the speed button cycles and the choice is kept", async ({ page, baseURL })
   await load(page, SONG);
   await page.locator("button[data-action=play]").click();
   await waitForPlaying(page);
-  await page.locator("button[data-action=rate]").click();
+  await page.getByLabel("Playback speed").selectOption("1.25");
   expect((await audioState(page)).rate).toBe(1.25);
   await page.reload();
   await expect(page.locator("main[data-ready=true]")).toBeVisible();

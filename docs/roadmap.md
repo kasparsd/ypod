@@ -1,18 +1,23 @@
 # Roadmap
 
-Open work that needs the owner's decision or hardware. Plans for work in progress are in `docs/plans/`.
+Open work that needs the owner's hardware or accounts. Product decisions already made are marked "decided". Plans for work in progress are in `docs/plans/`.
 
 - **Build and sign the Shortcut (owner, on a Mac).** `./build-shortcut.sh` needs Cherri and Apple's `shortcuts` command. It writes `public/Play in ypod.shortcut`; commit it and the page offers it ("Add Apple Shortcut") on the next build. The glyph in `ypod.cherri` (`play`) is a guess: if Cherri rejects it, pick another from its list. Nothing about the Shortcut has been run yet; test it in the iOS Simulator as [development.md](development.md#build-the-shortcut) describes.
 - **Try the relay against real YouTube (owner).** The relay is tested with a fake yt-dlp and the mock world. It has not been run against YouTube, nor has its Docker image been built. Run it at home, connect it, and play a video, a playlist and a channel. [The notes](research/probing-2026-11-09.md) say VISIONOS worked from a residential address on 2026-11-09; yt-dlp decides what works today.
 - **Real iPhone checks (owner).** Lock-screen playback in the browser and as a Home Screen app, auto-advance while locked, the doubled `duration` Safari reported for one stream, and Shortcut → page → Play. The simulator's audio and lock-screen fidelity is limited.
-- **The terms-of-service posture.** A relay you run yourself still fetches YouTube audio outside the official player. The README says "personal listening, at your own risk" and ypod ships no hosted relay. Decide whether that stays enough.
-- **A dedicated origin.** The page is served from `kasparsd.github.io`, shared with every other project there, and now stores relay tokens. A custom domain fixes that, but `github.io` is a public suffix, so moving later means everyone installs again and reconnects. Decide before anyone depends on the installed app. FediTap has the same open item.
+- **The terms-of-service posture (decided).** A relay you run yourself still fetches YouTube audio outside the official player. ypod stays a personal-listening tool at the person's own risk: the README says so, ypod ships no hosted relay, and nothing is added that makes the page a way to download or share audio. Revisit only if the project is promoted beyond people who run their own relay.
+- **A dedicated origin (decided; the owner registers it).** The page is served from `kasparsd.github.io`, shared with every other project there, and stores relay tokens. A custom domain fixes that, but `github.io` is a public suffix, so moving later means everyone installs again and reconnects. Decision: move to a custom domain before ypod is announced to anyone beyond the owner, and not before a relay has played real YouTube from a real iPhone, since that decides whether the project continues. Until then the app is unannounced and its installs are throwaway. FediTap has the same open item and should move with it.
 - **A podcast-feed source.** When a channel also publishes a podcast, the feed is the dependable choice. YouTube's channel feeds and most podcast feeds send no CORS headers, so a browser-only backend can't read them; it needs the relay to fetch them (a `/v1/feed` route). Not built.
 - **Prefetch the next item.** Resolve the next queue item while the current one plays, so auto-advance while locked doesn't wait on a request. Not built.
-- **Queue editing.** There is no way to remove, reorder or de-duplicate queue items, and "Up next · 1 of 4" counts played ones. The [UX review](research/ux-review-2026-11-29.md) (U9) has the detail.
-- **Offline start of the installed app.** There is no service worker, so opening the Home Screen app with no connection shows the browser's error page instead of ypod's. A worker must never intercept media `Range` requests.
-- **An iPhone entry before the Shortcut exists.** Until the signed Shortcut is committed, an iPhone sees only the Android sharing note. Decide whether to say "Add to Home Screen" first, or hold the page back.
-- **Follow the phone's text size** (`<meta name="text-scale" content="scale">`, root font size unset) and `prefers-contrast`. The player now survives 200% and 300% text, so this is about honouring the setting, not fixing a break. FediTap has the same open item.
-- **The speed button** cycles seven values (2× back to 1.5× takes five taps). A short menu or a slider would be faster; not decided.
 - **Screen readers and real devices (owner).** The review and the tests used the accessibility tree, DOM mutation logs and Chromium emulation. VoiceOver, TalkBack, a real lock screen (artwork, track versus seek buttons), the keyboard over the sheet and the player, and the standalone status bar are untried.
 - **README screenshots.** `docs/images/` is empty: retake them from the mock world (`npm run dev`) once the look is settled, and add the share-sheet picture from the simulator.
+
+## Decided and built
+
+Decisions that were open and are now settled, with where they live.
+
+- **Queue editing:** remove an item and clear what is up next; no reordering ([components.md](ux/components.md)).
+- **Offline start:** an app-shell service worker that never touches media ([development.md](development.md#the-page)).
+- **iPhone before the Shortcut exists:** the Apple disclosure says to add ypod to the Home Screen and use Paste, and offers the Shortcut once the file is committed.
+- **Text size and contrast:** the page follows the phone's text size and `prefers-contrast: more`.
+- **Speed:** a native picker, not a cycling button.

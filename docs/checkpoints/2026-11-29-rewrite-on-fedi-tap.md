@@ -10,7 +10,7 @@ Evidence for the rewrite from a single-file static app (`app.js`, 3 commits) to 
 
 ## UX, UI and accessibility review
 
-An independent review ([research/ux-review-2026-11-29.md](../research/ux-review-2026-11-29.md)) found six major and a long list of smaller problems. The major ones, and most of the minor ones, are fixed and covered by tests (`e2e/normal/a11y.spec.js`, `src/lib/url.test.js`): 31 end-to-end tests and 47 unit tests pass.
+An independent review ([research/ux-review-2026-11-29.md](../research/ux-review-2026-11-29.md)) found six major and a long list of smaller problems. The major ones, and most of the minor ones, are fixed and covered by tests (`e2e/normal/a11y.spec.js`, `src/lib/url.test.js`): The follow-up decisions (queue trimming, offline start, platform-specific sharing notes, text size and contrast, a native speed picker) are built and tested too: 36 end-to-end tests and 47 unit tests pass, including a built-page test that reloads the installed app offline and one that checks the worker keeps no audio.
 
 ## Not checked
 

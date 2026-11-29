@@ -2,10 +2,11 @@
   import { clock } from "../lib/url.js";
   import {
     app,
-    cycleRate,
+    RATES,
     next,
     previous,
     seek,
+    setRate,
     skip,
     togglePlay,
   } from "../state.svelte.js";
@@ -58,13 +59,17 @@
         </button>
         <button type="button" class="bare" aria-label="+30 seconds" data-action="forward" onclick={() => skip(30)}><span class="txt">+30</span></button>
         <button type="button" class="bare" aria-label="Next" data-action="advance" onclick={next}><Icon name="next" /></button>
-        <button
-          type="button"
+        <select
           class="rate"
           data-action="rate"
-          aria-label={`Playback speed ${app.rate}×. Tap to change.`}
-          onclick={cycleRate}>{app.rate}×</button
+          aria-label="Playback speed"
+          value={app.rate}
+          onchange={(e) => setRate(Number(e.currentTarget.value))}
         >
+          {#each RATES as rate (rate)}
+            <option value={rate}>{rate}×</option>
+          {/each}
+        </select>
       </div>
     </div>
   </section>

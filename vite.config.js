@@ -11,6 +11,7 @@ const CSP = [
   "default-src 'none'",
   "img-src 'self'",
   "manifest-src 'self'",
+  "worker-src 'self'",
   "script-src 'self'",
   "style-src 'self'",
   `connect-src https: ${LOOPBACK}`,
@@ -21,7 +22,7 @@ const CSP = [
   "object-src 'none'",
   // Nothing may reach an HTML sink as a plain string. Svelte makes its templates through its own policy.
   "require-trusted-types-for 'script'",
-  "trusted-types svelte-trusted-html",
+  "trusted-types svelte-trusted-html ypod-worker",
 ].join("; ");
 
 function contentSecurityPolicy() {

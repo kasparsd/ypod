@@ -24,6 +24,7 @@ if (!/(^|;\s*)style-src 'self'(;|$)/u.test(policy)) errors.push("CSP style-src i
 if (/unsafe-|data:/u.test(policy)) errors.push("CSP allows inline code or data: URIs");
 if (/(script|style|default|connect|img)-src[^;]*blob:/u.test(policy))
   errors.push("CSP allows blob: outside media-src");
+if (!/(^|;\s*)worker-src 'self'(;|$)/u.test(policy)) errors.push("CSP worker-src is not 'self'");
 if (!/(^|;\s*)form-action 'none'(;|$)/u.test(policy)) errors.push("CSP form-action is not 'none'");
 if (!/(^|;\s*)default-src 'none'(;|$)/u.test(policy)) errors.push("CSP default-src is not 'none'");
 if (!/(^|;\s*)require-trusted-types-for 'script'(;|$)/u.test(policy)) {
@@ -46,7 +47,7 @@ const manifest = JSON.parse(readFileSync(join(dist, "manifest.webmanifest"), "ut
 for (const icon of manifest.icons ?? []) files.push(icon.src);
 for (const shortcut of manifest.shortcuts ?? [])
   for (const icon of shortcut.icons ?? []) files.push(icon.src);
-files.push("silent.wav");
+files.push("silent.wav", "sw.js");
 for (const file of new Set(files)) {
   if (!existsSync(join(dist, file))) errors.push(`missing file in dist: ${file}`);
 }

@@ -186,3 +186,61 @@ test("Settings: the backdrop closes it, the token field takes focus and is the o
     /^Check /u,
   );
 });
+
+test("the queue can be trimmed: remove one item, or clear what's up next", async ({
+  page,
+  baseURL,
+}) => {
+  await open(page, baseURL);
+  await load(page, "https://www.youtube.com/playlist?list=PLmock1");
+  await page.locator("button[data-action=play]").click();
+  await waitForPlaying(page);
+  await page.locator("details.up summary").click();
+  await expect(page.locator("button[data-action=queue-item]")).toHaveCount(3);
+  await expect(page.locator("button[data-action=queue-remove]")).toHaveCount(2); // never the one playing
+  await page.getByRole("button", { name: "Remove Second song from the queue" }).click();
+  await expect(page.locator("button[data-action=queue-item]")).toHaveCount(2);
+  await expect(page.getByRole("status")).toContainText("Removed from the queue");
+  await page.locator("button[data-action=queue-clear]").click();
+  await expect(page.locator("details.up")).toHaveCount(0); // one item left: no queue to show
+  await expect(page.locator("section.dock .title")).toHaveText("First song");
+});
+
+test("sharing instructions fit the phone: iPhone sees Apple, Android sees Android, a computer sees both", async ({
+  browser,
+  baseURL,
+}) => {
+  const IPHONE =
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+  const ANDROID =
+    "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36";
+  for (const [userAgent, apple, android] of [
+    [IPHONE, 1, 0],
+    [ANDROID, 0, 1],
+    [undefined, 1, 1],
+  ]) {
+    const context = await browser.newContext({ userAgent });
+    const page = await context.newPage();
+    await open(page, baseURL);
+    await expect(page.locator("details.shortcut[data-platform=apple]")).toHaveCount(apple);
+    await expect(page.locator("details.shortcut[data-platform=android]")).toHaveCount(android);
+    if (apple) {
+      await page.locator("details.shortcut[data-platform=apple] summary").click();
+      await expect(page.locator("details.shortcut[data-platform=apple]")).toContainText("Paste"); // no Shortcut file yet
+    }
+    await context.close();
+  }
+});
+
+test("the page follows the phone's text size and asks for more contrast when told to", async ({
+  page,
+  baseURL,
+}) => {
+  await open(page, baseURL);
+  await expect(page.locator("meta[name=text-scale]")).toHaveAttribute("content", "scale");
+  const line = () =>
+    page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--line"));
+  const normal = await line();
+  await page.emulateMedia({ contrast: "more" });
+  expect(await line()).not.toBe(normal);
+});

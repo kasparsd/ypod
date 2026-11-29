@@ -43,6 +43,8 @@ A new kind of source (a podcast feed, say) is a new folder in `src/lib/` with th
 - **Resume.** The position of each video is saved every five seconds and on pause (`ypod-pos`, capped at 300), and the queue is saved as `ypod-session`, without stream addresses. **Continue** on the start screen resumes it.
 - **Stream addresses expire.** `expires` comes from the address's `expire` parameter, else a five-hour guess; an item is played from its resolved address only while two minutes remain (`src/lib/audio-url.js`).
 - **Problems.** Every failure is a `Problem` (`src/lib/problem.js`): a bold title, one sentence, steps, and technical detail aside, shown directly under the input it belongs to (`Problem.svelte`). The retry button re-reads the link or restarts the item.
+- **Offline start.** `public/sw.js` keeps the app shell (the page, its script and stylesheet, the manifest and icons) so the installed app opens with no connection. It answers nothing else: not audio, not a request with a `Range` header, nothing on another origin. Built files are served from the stored copy; the page is fetched first, so a release is picked up, and the stored copy is the fallback. It is registered only in the built page (`src/main.js`), through a Trusted Types policy `ypod-worker` that allows this origin only, and the CSP has `worker-src 'self'`. There is no offline listening: playing needs a source.
+- **Queue and speed.** Items can be removed from the queue (never the one playing) and what is up next can be cleared; there is no reordering by design. Speed is a native `select` of 1× to 3×.
 - **Local files.** **Play audio files from this device** queues files as object URLs. They can't be resumed after a reload.
 - **Busy.** A read-only request runs through `runTask`: the header shows a pulsing dot, a slow notice with **Cancel** appears after six seconds, and cancelling aborts it (`src/lib/signal.js`). Playback requests are not cancellable.
 
@@ -90,7 +92,7 @@ Videos `aaaaaaaaaaa`, `bbbbbbbbbbb` and `ccccccccccc` are eight-second tones; `n
 - **[Biome](https://biomejs.dev)** lints and formats JS, CSS, HTML and JSON (it doesn't read `.svelte`). Recommended rules plus `const`, no `var`, strict equality, no unused variables, no shadowed names, and the HTML-sink ban.
 - **[svelte-check](https://svelte.dev/docs/svelte/svelte-check)** fails on any warning, including accessibility.
 - **Vitest** runs `src/**/*.test.js` and `tools/**/*.test.js`. `src/test-helpers.js` has a fake `localStorage` and `fetch`.
-- **Static checks** (`tools/scripts/check.js`, after `npm run build`): the CSP holds, nothing inline, every file the page and manifest name exists, the manifest is a GET share target that passes `url`, no `{@html}` and no inline styles.
+- **Static checks** (`tools/scripts/check.js`, after `npm run build`): the CSP holds (including `worker-src 'self'`), `sw.js` is built, nothing inline, every file the page and manifest name exists, the manifest is a GET share target that passes `url`, no `{@html}` and no inline styles.
 - **Playwright** (`e2e/`, `playwright.config.js`): the `normal` project runs the dev server, the `built` project the production build under its CSP. Tests read state through `main[data-view]`, `button[data-action=…]`, `[role=alert]` and the audio element, and assert text only where it is fixture data or the message under test. The mock keeps state per server, so tests run one at a time. Set `CHROMIUM_PATH` to use an installed Chromium instead of Playwright's.
 
 CI runs `validate` and the end-to-end tests on every pull request and push to `main`; the Pages workflow runs `validate` again before publishing and doesn't wait for CI.
@@ -108,7 +110,7 @@ src/lib/                code with no framework or page access (unit-tested):
                         sources.js (backendFor, detect), store.js, url.js, problem.js, http.js
 src/lib/relay/          the relay backend
 src/lib/invidious/      the Invidious backend and public pool
-public/                 copied to dist/ as is: manifest, icons, silent.wav, the signed Shortcut
+public/                 copied to dist/ as is: manifest, icons, silent.wav, sw.js, the signed Shortcut
 tools/relay/            the relay server, its tests, Dockerfile
 tools/mock-server.js    the mock world (Vite plugin)
 tools/scripts/check.js  static checks on the build

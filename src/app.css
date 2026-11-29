@@ -8,9 +8,9 @@
 :root {
   color-scheme: light dark;
   accent-color: CanvasText;
-  font:
-    1rem / 1.45 system-ui,
-    sans-serif;
+  /* The root font size is left unset so the phone's text size applies (text-scale meta); sizes are in rem. */
+  font-family: system-ui, sans-serif;
+  line-height: 1.45;
   --quiet: color-mix(in srgb, CanvasText 65%, Canvas); /* supportive text */
   --line: color-mix(in srgb, CanvasText 45%, Canvas); /* borders and separators */
   --fill: color-mix(in srgb, CanvasText 8%, Canvas); /* a button at rest; a field is not tinted */
@@ -27,6 +27,15 @@
   --focus: 2px solid CanvasText;
   --target: 2.75rem; /* minimum touch target */
   --dock: 13rem; /* room the page keeps for the player once it is docked */
+}
+
+/* More contrast when asked for: stronger lines and supportive text. */
+@media (prefers-contrast: more) {
+  :root {
+    --quiet: color-mix(in srgb, CanvasText 85%, Canvas);
+    --line: color-mix(in srgb, CanvasText 75%, Canvas);
+    --fill: color-mix(in srgb, CanvasText 12%, Canvas);
+  }
 }
 
 /* Page: one centred column, spaced by one rule. */
@@ -130,6 +139,15 @@ input,
 button,
 .button,
 summary {
+  font: inherit;
+}
+select {
+  min-block-size: var(--target);
+  padding: var(--space-1);
+  border: var(--rule);
+  border-radius: var(--radius);
+  background: var(--fill);
+  color: CanvasText;
   font: inherit;
 }
 input {
@@ -432,15 +450,20 @@ header.row h1 {
   max-block-size: 40dvh;
   overflow: auto;
 }
-.queue button {
-  inline-size: 100%;
-  justify-content: flex-start;
+.queue > li {
+  flex-wrap: nowrap;
+}
+.queue > li > .pick {
+  flex: 1 1 0;
   border-color: transparent;
   background: transparent;
-  text-align: start;
 }
-.queue button[aria-current="true"] {
+.queue > li > .pick[aria-current="true"] {
   border-color: CanvasText;
+}
+.queue .bare {
+  flex: none;
+  font-size: var(--small);
 }
 
 /* Disclosure: the native element. */
@@ -528,7 +551,6 @@ summary {
   block-size: 1.75rem;
 }
 .controls .rate {
-  padding-inline: var(--space-1);
   font-weight: 600;
 }
 .spin {

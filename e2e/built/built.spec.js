@@ -49,3 +49,33 @@ test("the manifest can be a share target and the page keeps no inline script", a
   expect(manifest.share_target.params.url).toBe("url");
   expect(await page.locator("script:not([src])").count()).toBe(0);
 });
+
+test("the installed app starts with no connection", async ({ page, context, baseURL }) => {
+  await open(page, baseURL);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await expect
+    .poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null))
+    .toBe(true);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator("main[data-ready=true]")).toBeVisible();
+  await expect(page.getByLabel("YouTube link")).toBeVisible();
+  await context.setOffline(false);
+});
+
+test("the worker never answers audio or range requests", async ({ page, baseURL }) => {
+  const w = await open(page, baseURL);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await load(page, SONG);
+  await page.locator("button[data-action=play]").click();
+  await waitForPlaying(page);
+  const keys = await page.evaluate(async () => {
+    const out = [];
+    for (const name of await caches.keys())
+      for (const r of await (await caches.open(name)).keys()) out.push(r.url);
+    return out;
+  });
+  expect(keys.length).toBeGreaterThan(0);
+  expect(keys.filter((url) => !url.startsWith(w.app))).toEqual([]); // only this origin's shell, never a source
+  expect(keys.filter((url) => url.includes("/media/"))).toEqual([]);
+});
