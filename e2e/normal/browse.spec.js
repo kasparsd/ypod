@@ -87,3 +87,24 @@ test("the same works through a relay", async ({ page, baseURL }) => {
   await waitForPlaying(page);
   await expect(dockTitle(page)).toHaveText("Second song");
 });
+
+test("More from the channel is a full-width button right under Play, with a chevron, on the card and while playing", async ({
+  page,
+  baseURL,
+}) => {
+  await open(page, baseURL);
+  await load(page, SONG);
+  const play = await page.locator("button[data-action=play]").boundingBox();
+  const more = page.locator("button[data-action=more]");
+  const box = await more.boundingBox();
+  expect(box.y).toBeGreaterThan(play.y + play.height - 1); // directly under Play
+  expect(Math.abs(box.width - play.width)).toBeLessThan(2); // as wide as Play
+  expect(await more.locator("svg").count()).toBe(1); // the chevron
+  expect(await more.evaluate((el) => el.classList.contains("bare"))).toBe(false); // a real button, not quiet text
+  await page.locator("button[data-action=play]").click();
+  await waitForPlaying(page);
+  const playing = page.locator("button[data-action=more-playing]");
+  await expect(playing).toBeVisible();
+  expect(await playing.evaluate((el) => el.classList.contains("bare"))).toBe(false);
+  expect(await playing.locator("svg").count()).toBe(1);
+});

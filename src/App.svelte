@@ -1,6 +1,8 @@
 <script>
   import { onMount } from "svelte";
   import Header from "./components/Header.svelte";
+  import Icon from "./components/Icon.svelte";
+  import LoadingCard from "./components/LoadingCard.svelte";
   import InstallTip from "./components/InstallTip.svelte";
   import LinkForm from "./components/LinkForm.svelte";
   import LocalFiles from "./components/LocalFiles.svelte";
@@ -36,7 +38,7 @@
   <Header onsources={() => (app.sourcesOpen = true)} />
   <LinkForm />
   <Problem onsources={() => (app.sourcesOpen = true)} />
-  <Messages />
+  <LoadingCard />
   <TargetCard />
   <ResumeCard />
   {#if view === "start"}
@@ -54,8 +56,8 @@
   <!-- The player is fixed to the bottom edge; it sits before the long queue so keyboard users reach it first. -->
   <Player />
   {#if playing?.channelId && !app.target}
-    <button type="button" class="bare more" data-action="more-playing" onclick={() => browseChannel(playing.channelId, playing.author)}>
-      More from {playing.author || "this channel"}
+    <button type="button" class="more" data-action="more-playing" onclick={() => browseChannel(playing.channelId, playing.author)}>
+      <span>More from {playing.author || "this channel"}</span><Icon name="chevron" />
     </button>
   {/if}
   <Queue />
@@ -64,4 +66,5 @@
     ypod is open source. <a href="https://github.com/kasparsd/ypod" target="_blank" rel="noopener noreferrer">View on GitHub</a>
   </footer>
 </main>
+<Messages />
 <SourcesSheet open={app.sourcesOpen} onclose={() => (app.sourcesOpen = false)} />

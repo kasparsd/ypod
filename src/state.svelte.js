@@ -70,8 +70,19 @@ export const currentSource = () => findSource(app.sources, app.selected) ?? PUBL
 export const sourceList = () => allSources(app.sources);
 export const current = () => app.queue[app.idx] ?? null;
 
+let sayTimer = 0;
+/**
+ * What the status pill says. Progress ("Loading…", "Buffering…") stays until something replaces it; a
+ * result ("Loaded…", "Added to the queue.") is shown for a few seconds and goes.
+ */
 function say(status) {
   app.status = status;
+  clearTimeout(sayTimer);
+  if (status && !status.endsWith("…")) {
+    sayTimer = setTimeout(() => {
+      if (app.status === status) app.status = "";
+    }, 4500);
+  }
 }
 
 // ---------------------------------------------------------------- tasks

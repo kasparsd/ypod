@@ -103,7 +103,7 @@ test("when the stream keeps failing, the spinner and Buffering clear and the err
     timeout: 20000,
   });
   await expect(page.locator("button[data-action=toggle]")).toHaveAccessibleName("Play");
-  await expect(page.locator("main > p[role=status]")).toHaveText("");
+  await expect(page.locator(".pill")).toHaveText("");
 });
 
 test("the seek slider says where it is in words", async ({ page, baseURL }) => {
@@ -260,4 +260,71 @@ test("the page follows the phone's text size and asks for more contrast when tol
   const normal = await line();
   await page.emulateMedia({ contrast: "more" });
   expect(await line()).not.toBe(normal);
+});
+
+test("notices are pills over the page: fixed, above the player, and they take no room", async ({
+  page,
+  baseURL,
+}) => {
+  await open(page, baseURL);
+  await load(page, SONG);
+  const pill = page.locator(".pill");
+  await expect(pill).toContainText("Loaded First song");
+  expect(await pill.evaluate((el) => getComputedStyle(el).position)).toBe("fixed");
+  const heightWith = await page.evaluate(() => document.documentElement.scrollHeight);
+  await expect(pill).toHaveText("", { timeout: 8000 }); // a result goes by itself
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(heightWith); // and nothing moved
+
+  await page.locator("button[data-action=play]").click();
+  await waitForPlaying(page);
+  await load(page, "https://youtu.be/bbbbbbbbbbb");
+  await page.locator("button[data-action=enqueue]").click();
+  await expect(pill).toContainText("added to the queue");
+  const [p, dock] = await Promise.all([pill.boundingBox(), page.locator(".dock").boundingBox()]);
+  expect(p.y + p.height).toBeLessThanOrEqual(dock.y + 1); // above the player, not on it
+});
+
+test("nothing jumps while a link loads: the field keeps its size and a placeholder holds the card's place", async ({
+  page,
+  baseURL,
+}) => {
+  await open(page, baseURL);
+  await page.route("**/api/v1/videos/**", async (route) => {
+    await new Promise((r) => setTimeout(r, 900));
+    await route.continue();
+  });
+  const rect = (selector) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((el) => {
+        const b = el.getBoundingClientRect();
+        return {
+          x: Math.round(b.x),
+          y: Math.round(b.y),
+          w: Math.round(b.width),
+          h: Math.round(b.height),
+        };
+      });
+  const before = {
+    load: await rect("[data-action=load]"),
+    field: await rect(".field"),
+    label: await rect("label[for=link]"),
+  };
+  await page.getByLabel("YouTube link").fill(SONG);
+  await page.locator("button[data-action=load]").click();
+  await expect(page.locator("[data-loading]")).toBeVisible();
+  const during = {
+    load: await rect("[data-action=load]"),
+    field: await rect(".field"),
+    label: await rect("label[for=link]"),
+  };
+  expect(during).toEqual(before); // the form didn't move or resize while loading
+  const holder = await rect("[data-loading]");
+  await expect(page.locator("section.target")).toBeVisible();
+  await expect(page.locator("[data-loading]")).toHaveCount(0);
+  const card = await rect("section.target");
+  expect(card.y).toBe(holder.y); // the card arrives where the placeholder was
+  expect(Math.abs(card.h - holder.h)).toBeLessThan(40); // and about as tall
+  expect(await rect("[data-action=load]")).toEqual(before.load);
 });
