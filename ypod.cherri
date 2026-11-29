@@ -1,0 +1,22 @@
+#define name Play in ypod
+#define inputs text, url
+#define from sharesheet
+#define color red
+#define glyph play
+
+#include 'actions/text'
+#include 'actions/web'
+
+// The Shortcut stays dumb on purpose: it passes the first link it is given and nothing else. The
+// page decides whether it is YouTube and says so if it is not. Rebuilding and signing this file
+// needs a Mac, so the less it knows, the less often it has to change.
+const page = "https://kasparsd.github.io/ypod/"
+const sharedText = getText(ShortcutInput)
+const urls = getURLs(sharedText)
+if urls {
+    const sharedURL = getFirstItem(urls)
+    const encoded = urlEncode("{sharedURL}")
+    openURL("{page}?url={encoded}")
+} else {
+    openURL("{page}?via=shortcut")
+}

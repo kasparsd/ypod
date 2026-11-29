@@ -1,0 +1,662 @@
+/* ypod's stylesheet, in FediTap's system: system fonts and colours only, light and dark from
+   color-scheme, monochrome. Elements are styled first; a class exists only where an element alone
+   cannot do the job: .row .field .actions .list .card .problem .quiet .primary .bare .dock .sheet.
+   Two font sizes (1rem, --small), two weights (400, 600), four spaces, one radius, one border, one
+   focus ring. No shadows, gradients, tinted boxes or side borders: a tint means "this can be pressed". */
+
+/* Tokens */
+:root {
+  color-scheme: light dark;
+  accent-color: CanvasText;
+  /* The root font size is left unset so the phone's text size applies (text-scale meta); sizes are in rem. */
+  font-family: system-ui, sans-serif;
+  line-height: 1.45;
+  --quiet: color-mix(in srgb, CanvasText 65%, Canvas); /* supportive text */
+  --line: color-mix(in srgb, CanvasText 45%, Canvas); /* borders and separators */
+  --fill: color-mix(in srgb, CanvasText 8%, Canvas); /* a button at rest; a field is not tinted */
+  --fill-off: color-mix(in srgb, CanvasText 4%, Canvas);
+  --fill-pressed: color-mix(in srgb, CanvasText 16%, Canvas);
+  --danger: color-mix(in srgb, red 70%, CanvasText); /* errors only */
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --small: 0.875rem;
+  --radius: 0.5rem;
+  --rule: 1px solid var(--line);
+  --focus: 2px solid CanvasText;
+  --target: 2.75rem; /* minimum touch target */
+  --dock: 13rem; /* room the page keeps for the player once it is docked */
+}
+
+/* More contrast when asked for: stronger lines and supportive text. */
+@media (prefers-contrast: more) {
+  :root {
+    --quiet: color-mix(in srgb, CanvasText 85%, Canvas);
+    --line: color-mix(in srgb, CanvasText 75%, Canvas);
+    --fill: color-mix(in srgb, CanvasText 12%, Canvas);
+  }
+}
+
+/* Page: one centred column, spaced by one rule. */
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+[hidden] {
+  /* biome-ignore lint/complexity/noImportantStyles: author display rules must not override [hidden] */
+  display: none !important;
+}
+html {
+  scrollbar-gutter: stable;
+}
+/* A focused row or link never ends up behind the docked player. */
+html:has(body.has-dock) {
+  scroll-padding-block-end: var(--dock);
+}
+body {
+  margin: 0;
+  background: Canvas;
+  color: CanvasText;
+  overflow-wrap: anywhere;
+}
+main {
+  max-inline-size: 36rem;
+  margin-inline: auto;
+  padding-inline: max(var(--space-2), env(safe-area-inset-right))
+    max(var(--space-2), env(safe-area-inset-left));
+  padding-block: max(var(--space-2), env(safe-area-inset-top)) var(--space-3);
+}
+body.has-dock main {
+  padding-block-end: var(--dock);
+}
+:where(h1, h2, h3, p, ul, ol, fieldset) {
+  margin: 0;
+}
+:where(main, section, form, fieldset, details, dialog) > * + * {
+  margin-block-start: var(--space-2);
+}
+:where(h1, h2, h3) + * {
+  margin-block-start: var(--space-1);
+}
+:where(details > summary) + * {
+  margin-block-start: 0;
+}
+:where(details) + details {
+  margin-block-start: 0;
+}
+h1,
+h2,
+h3,
+strong,
+label {
+  font-size: inherit;
+  font-weight: 600;
+}
+ul,
+ol {
+  padding-inline-start: var(--space-3);
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: var(--focus);
+  outline-offset: 2px;
+}
+:where(p, li) {
+  text-wrap: pretty;
+}
+
+/* Supportive text, status and alerts are plain text. */
+.quiet,
+[role="status"] {
+  color: var(--quiet);
+  font-size: var(--small);
+}
+/* An empty live region stays in the DOM so a screen reader announces what is put into it: it is only
+   taken out of view, never display: none. */
+[role="status"]:empty {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+[role="status"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* Form */
+label {
+  display: block;
+}
+input,
+button,
+.button,
+summary {
+  font: inherit;
+}
+select {
+  min-block-size: var(--target);
+  padding: var(--space-1);
+  border: var(--rule);
+  border-radius: var(--radius);
+  background: var(--fill);
+  color: CanvasText;
+  font: inherit;
+}
+input {
+  display: block;
+  inline-size: 100%;
+  min-block-size: var(--target);
+  padding: var(--space-1) var(--space-2);
+  border: var(--rule);
+  border-radius: var(--radius);
+  background: Canvas;
+  color: inherit;
+}
+label + :is(input, .field) {
+  margin-block-start: var(--space-1);
+}
+::placeholder {
+  color: var(--quiet);
+}
+[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+/* Field: an input with a small button inside its trailing end. The wrapper draws the border. */
+.field {
+  display: flex;
+  overflow: hidden;
+  border-radius: var(--radius);
+  outline: var(--rule);
+  outline-offset: -1px;
+  background: Canvas;
+}
+.field:has(input:focus-visible) {
+  outline: var(--focus);
+  outline-offset: 2px;
+}
+.field:has([aria-invalid="true"]) {
+  outline-color: var(--danger);
+}
+.field > input {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+}
+.field > button {
+  position: relative;
+  flex: none;
+  align-self: center;
+  min-block-size: 2.25rem;
+  margin-inline-end: 0.25rem;
+  padding: 0 var(--space-1);
+  border-radius: calc(var(--radius) - 0.25rem);
+  font-size: var(--small);
+}
+.field > button::after {
+  content: "";
+  position: absolute;
+  inset: calc(-0.25rem - 1px) -1px;
+}
+.field > button:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Buttons: every control that acts is a bordered, tinted button; one filled primary per screen area. */
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-block-size: var(--target);
+  min-inline-size: var(--target);
+  padding: var(--space-1) var(--space-2);
+  border: var(--rule);
+  border-radius: var(--radius);
+  background: var(--fill);
+  color: CanvasText;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+:is(main, section, form, fieldset, details, dialog) > :is(button, .button) {
+  display: flex;
+  inline-size: 100%;
+}
+:is(button, .button):hover:not(:disabled) {
+  border-color: CanvasText;
+}
+:is(button, .button):active:not(:disabled) {
+  background: var(--fill-pressed);
+}
+.primary {
+  border-color: transparent;
+  background: CanvasText;
+  color: Canvas;
+  font-weight: 600;
+}
+.primary:active:not(:disabled) {
+  background: var(--quiet);
+}
+/* Forced colours paint a backplate behind text that would match this label. Keep the inverted look,
+   which already uses system colours only. */
+.primary {
+  forced-color-adjust: none;
+}
+.destructive {
+  color: var(--danger);
+}
+:is(button, .button):disabled {
+  border-color: var(--line);
+  background: var(--fill-off);
+  color: var(--quiet);
+  cursor: default;
+}
+/* A bare button: no border or tint, for chrome that isn't an action on content. */
+.bare {
+  --fill: transparent;
+  --fill-pressed: transparent;
+  padding-inline: 0; /* its text, not its padding, lines up with the column edge; min-inline-size keeps the tap target */
+  border-color: transparent;
+  background: transparent;
+}
+/* A bare button that ends a row sits flush with the right edge of the column. */
+:is(.row, .queue > li) > .bare {
+  justify-content: flex-end;
+}
+.bare:hover:not(:disabled) {
+  border-color: transparent;
+  text-decoration: underline;
+}
+[aria-pressed="true"],
+[aria-current="true"] {
+  font-weight: 600;
+}
+[aria-current="true"] {
+  border-color: CanvasText;
+}
+
+/* Row: items side by side that wrap, spread to the edges. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+}
+.row > * {
+  margin-block: 0;
+}
+/* A row that holds a field keeps its button beside it until enlarged text leaves the field under 10rem. */
+.row > .field {
+  flex: 1 1 10rem;
+  min-inline-size: 0;
+}
+header.row {
+  flex-wrap: nowrap;
+}
+header.row h1 {
+  flex: 1;
+}
+
+/* Progress: a dot that pulses; still under reduced motion. */
+.pulse {
+  flex: none;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background: CanvasText;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.2;
+    transform: scale(0.6);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse,
+  .spin {
+    animation: none;
+  }
+}
+
+/* Icons: an inline svg beside its word, or alone in a button. */
+.icon {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon.fill {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* Card: one object in a single outline: the link just read, or the queue to continue. */
+.card {
+  padding: var(--space-2);
+  border: var(--rule);
+  border-radius: var(--radius);
+}
+.card > * + * {
+  margin-block-start: var(--space-1);
+}
+.card h2 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.card > :is(.actions, .row, button) {
+  margin-block-start: var(--space-2);
+}
+/* Actions: up to three equal buttons that wrap, never narrower than 7rem. */
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(7rem, (100% - 2 * var(--space-1)) / 3), 1fr));
+  gap: var(--space-1);
+}
+.actions > button {
+  white-space: nowrap;
+}
+/* "More from {channel}" can be long: it takes its own line and wraps. */
+.actions > [data-action="more"] {
+  grid-column: 1 / -1;
+  white-space: normal;
+}
+
+/* Problem: the one error card: a danger outline, a bold first line, buttons and a disclosure. */
+.problem {
+  padding: var(--space-2);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius);
+  color: var(--danger);
+}
+.problem > * + * {
+  margin-block-start: var(--space-1);
+}
+.problem strong {
+  display: block;
+}
+.problem :is(details, ul) {
+  font-size: var(--small);
+}
+.problem button {
+  color: CanvasText;
+}
+.slot:empty {
+  display: none;
+}
+
+/* List: a plain stack of rows; a row is a button, optionally followed by more. */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  list-style: none;
+  padding: 0;
+}
+.list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+.list > li > .pick {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+  justify-content: flex-start;
+  text-align: start;
+}
+.list > li > .pick ~ button {
+  flex: 1;
+}
+.pick > .mark {
+  display: grid;
+  flex: none;
+  inline-size: 1rem;
+}
+/* Rows: a list of things to choose from is rows, not boxes. No border or tint at rest (those mean an input
+   or a button), a hairline between rows, a tint only while hovered or pressed. The current one is bold with
+   a mark in front of it, never an outline. */
+.rows > li + li {
+  border-block-start: var(--rule);
+}
+.rows > li > .pick {
+  gap: var(--space-1);
+  padding-inline: 0;
+  border-color: transparent;
+  border-radius: 0;
+  background: transparent;
+}
+.rows > li > .pick:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--fill);
+}
+.rows > li > .pick:active:not(:disabled) {
+  background: var(--fill-pressed);
+}
+.rows > li > .pick[aria-current="true"] {
+  border-color: transparent;
+}
+.rows > li {
+  padding-block: 0.25rem;
+}
+.pick > .label {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+}
+.pick .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pick .quiet {
+  font-weight: 400;
+}
+.pick .icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+/* The videos of a playlist or channel, to choose from: a scrolling list of rows, titles in full. */
+.items {
+  max-block-size: 50dvh;
+  overflow: auto;
+}
+.items .name {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+.items .pick > .quiet {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Queue: rows without borders until one is current, so a long list stays calm. */
+.queue {
+  max-block-size: 40dvh;
+  overflow: auto;
+}
+.queue > li {
+  flex-wrap: nowrap;
+}
+.queue > li > .pick {
+  flex: 1 1 0;
+}
+.queue .bare {
+  flex: none;
+  font-size: var(--small);
+}
+
+/* Disclosure: the native element. */
+summary {
+  min-block-size: var(--target);
+  padding-block: calc((var(--target) - 1lh) / 2);
+  cursor: pointer;
+}
+
+/* Player: docked to the bottom edge, on the page's own colour, with the one prominent control. */
+.dock {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 1;
+  border-block-start: var(--rule);
+  background: Canvas;
+  padding: var(--space-1) max(var(--space-2), env(safe-area-inset-right))
+    max(var(--space-1), env(safe-area-inset-bottom)) max(var(--space-2), env(safe-area-inset-left));
+}
+.dock .inner {
+  max-inline-size: calc(36rem - 2 * var(--space-2));
+  margin-inline: auto;
+}
+.dock .inner > * + * {
+  margin-block-start: 0;
+}
+.dock .title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-weight: 600;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.dock .author {
+  overflow: hidden;
+  min-block-size: 1lh;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.scrub {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--quiet);
+  font-size: var(--small);
+  font-variant-numeric: tabular-nums;
+}
+.scrub input {
+  flex: 1;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.scrub span {
+  min-inline-size: 3rem;
+}
+.scrub span:last-child {
+  text-align: end;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) 0;
+}
+.controls > button {
+  padding: 0;
+}
+.controls .txt {
+  font-size: var(--small);
+  font-weight: 600;
+  line-height: 1;
+}
+.controls .toggle {
+  flex: none;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  border-radius: 50%;
+}
+.controls .toggle .icon {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+}
+.controls .rate {
+  inline-size: auto;
+  min-inline-size: var(--target);
+  padding-inline: var(--space-1);
+  font-size: var(--small);
+  font-weight: 600;
+}
+/* A quiet "More from {channel}" under the player's page content: text, not another full-width button. */
+.more {
+  justify-content: flex-start;
+  padding-inline: 0;
+  color: var(--quiet);
+  font-size: var(--small);
+}
+.spin {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border: 3px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* Dialog: native <dialog>, docked to the bottom edge as a sheet. */
+dialog {
+  inline-size: min(100%, 36rem);
+  max-inline-size: none; /* the browser's own limit leaves a gap at each side of a docked sheet */
+  max-block-size: calc(100dvh - 2 * var(--space-2));
+  margin-block: auto 0;
+  padding: var(--space-2);
+  padding-inline: calc(
+    var(--space-2) -
+    1px
+  ); /* the 1px border makes its content line up with the page column */
+  padding-block-end: max(var(--space-2), env(safe-area-inset-bottom));
+  border: var(--rule);
+  border-block-end-width: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: Canvas;
+  color: CanvasText;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: color-mix(in srgb, var(--line) 50%, transparent);
+  overscroll-behavior: contain;
+}
+.row.title {
+  position: sticky;
+  z-index: 1;
+  inset-block-start: calc(-1 * var(--space-2));
+  background: Canvas;
+}
+.title button {
+  flex: none;
+  margin-inline-start: auto;
+}
+.sheet > * + * {
+  margin-block-start: var(--space-2);
+}
+
+footer {
+  text-align: center;
+}

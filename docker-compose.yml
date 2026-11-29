@@ -1,0 +1,14 @@
+# Runs the ypod relay. Copy .env.example to .env, set YPOD_TOKEN, then: docker compose up -d
+# The relay listens on 127.0.0.1 only; put HTTPS in front of it (see docs/relay.md).
+services:
+  relay:
+    build:
+      context: .
+      dockerfile: tools/relay/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      YPOD_TOKEN: ${YPOD_TOKEN:?set YPOD_TOKEN in .env, for example openssl rand -hex 24}
+      YPOD_ORIGINS: ${YPOD_ORIGINS:-https://kasparsd.github.io}
+      YPOD_PUBLIC_URL: ${YPOD_PUBLIC_URL:-}
