@@ -23,6 +23,7 @@ ypod looks like a clean, well-made web page that uses the browser's own elements
 | Problem | `.problem`, with `role="alert"` |
 | Player | `.dock`, fixed to the bottom on the page's own colour with a rule above it. Transport buttons are `.bare`; play/pause is the round primary; speed is a native `select` (one tap, the system picker) styled like a button |
 | Queue | `details` with `ol.list.rows.queue`: rows with a hairline between them, the current one bold with a play mark, each with a bare Remove (never on the one playing), and Clear what's up next. No reordering: Play next puts something where it should go, and dragging is poor on touch |
+| Help | `section.help`: native `details` as questions ("How do I share a link from my iPhone, iPad or Mac?", "…from Android?"), a hairline between them, collapsed until asked. Always on every screen, the same on every device; only the order follows the phone |
 | Settings | A bottom-docked `dialog` with `ul.list`: rows: a pick button (check mark on the selected one, name, kind and health) with Check and Remove buttons under it |
 
 New screens are built from these before anything new is added. A new class needs a screen that can't be built without it.

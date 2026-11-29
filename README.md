@@ -21,7 +21,7 @@ ypod is a small static web app, with no backend of its own. Audio comes from a *
 
 ## Share a link to it
 
-- **iPhone, iPad, Mac:** add the Apple Shortcut **Play in ypod** from the start screen, then share any YouTube link to it. ypod opens with the link loaded; tap Play. (The Shortcut is built on a Mac: see [the roadmap](docs/roadmap.md) if the card isn't there yet.) iOS asks once whether the Shortcut may send the link to the page; choose **Allow Once**, or **Always Allow**.
+- **iPhone, iPad, Mac:** add the Apple Shortcut **Play in ypod** from the help questions at the bottom of the page, then share any YouTube link to it. ypod opens with the link loaded; tap Play. (The Shortcut is built on a Mac: see [the roadmap](docs/roadmap.md) if the button isn't there yet.) iOS asks once whether the Shortcut may send the link to the page; choose **Allow Once**, or **Always Allow**.
 - **Android:** install the app from your browser's menu, then share a YouTube link to **ypod**; long-press the icon for **Paste a link**. Sharing works in Chrome, Edge, Brave and Samsung Internet.
 
 ## Connect your own relay

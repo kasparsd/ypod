@@ -512,6 +512,20 @@ header.row h1 {
   font-size: var(--small);
 }
 
+/* Help: questions as native disclosures, separated by hairlines like rows; collapsed until asked. */
+.help > details {
+  border-block-start: var(--rule);
+}
+.help > details:last-child {
+  border-block-end: var(--rule);
+}
+.help > details[open] {
+  padding-block-end: var(--space-2);
+}
+.help > details > p {
+  margin-block-end: var(--space-1);
+}
+
 /* Disclosure: the native element. */
 summary {
   min-block-size: var(--target);
