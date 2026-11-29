@@ -21,7 +21,7 @@
   <section class="dock" aria-label="Player" data-playing={app.playing}>
     <div class="inner">
       <div class="title">{app.title}</div>
-      <div class="author">{app.author}</div>
+      <div class="author quiet">{app.author}</div>
       <div class="scrub">
         <span>{clock(shown)}</span>
         <input
@@ -43,19 +43,19 @@
         <span>{app.duration > 0 ? `−${clock(app.duration - shown)}` : ""}</span>
       </div>
       <div class="controls">
-        <button type="button" aria-label="Previous" data-action="previous" onclick={previous}><Icon name="prev" /></button>
-        <button type="button" aria-label="Back 15 seconds" data-action="back" onclick={() => skip(-15)}><span class="txt">−15</span></button>
+        <button type="button" class="bare" aria-label="Previous" data-action="previous" onclick={previous}><Icon name="prev" /></button>
+        <button type="button" class="bare" aria-label="Back 15 seconds" data-action="back" onclick={() => skip(-15)}><span class="txt">−15</span></button>
         <button
           type="button"
-          class="toggle"
+          class="primary toggle"
           data-action="toggle"
           aria-label={busy ? "Loading" : app.playing ? "Pause" : "Play"}
           onclick={togglePlay}
         >
           {#if busy}<span class="spin" aria-hidden="true"></span>{:else}<Icon name={app.playing ? "pause" : "play"} />{/if}
         </button>
-        <button type="button" aria-label="Forward 30 seconds" data-action="forward" onclick={() => skip(30)}><span class="txt">+30</span></button>
-        <button type="button" aria-label="Next" data-action="advance" onclick={next}><Icon name="next" /></button>
+        <button type="button" class="bare" aria-label="Forward 30 seconds" data-action="forward" onclick={() => skip(30)}><span class="txt">+30</span></button>
+        <button type="button" class="bare" aria-label="Next" data-action="advance" onclick={next}><Icon name="next" /></button>
         <button
           type="button"
           class="rate"

@@ -48,8 +48,8 @@
       <button type="button" data-action="paste" onclick={paste} disabled={app.busy}>Paste</button>
     {/if}
   </div>
-  {#if pasteFailed}<p class="hint">Long-press the box and choose Paste.</p>{/if}
-  <button type="submit" class="primary wide" data-action="load" disabled={app.busy || !app.input.trim()}>
+  {#if pasteFailed}<p class="quiet">Long-press the box and choose Paste.</p>{/if}
+  <button type="submit" class="primary" data-action="load" disabled={app.busy || !app.input.trim()}>
     {app.busy ? "Loading…" : "Load"}
   </button>
 </form>

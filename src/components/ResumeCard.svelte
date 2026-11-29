@@ -4,9 +4,9 @@
 
 {#if app.resume && !app.queue.length}
   <section class="card" aria-label="Continue listening">
-    <div class="s">Pick up where you left off</div>
-    <div class="t">{app.resume.title}</div>
-    <div class="s">{app.resume.left}</div>
+    <p class="quiet">Pick up where you left off</p>
+    <h2>{app.resume.title}</h2>
+    <p class="quiet">{app.resume.left}</p>
     <button type="button" class="primary" data-action="continue" onclick={continueListening}>Continue</button>
   </section>
 {/if}

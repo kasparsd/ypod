@@ -99,7 +99,7 @@ CI runs `validate` and the end-to-end tests on every pull request and push to `m
 index.html              Vite entry and the one <audio> element
 src/main.js             mounts the app
 src/App.svelte          chooses what to show (start, loaded, playing)
-src/app.css             the whole stylesheet
+src/app.css             the whole stylesheet (see docs/ux/components.md)
 src/state.svelte.js     reactive state, the player and every action that changes it
 src/components/         one Svelte component per screen part
 src/lib/                code with no framework or page access (unit-tested):
@@ -112,7 +112,7 @@ tools/mock-server.js    the mock world (Vite plugin)
 tools/scripts/check.js  static checks on the build
 e2e/                    Playwright tests, one folder per project (normal, built)
 ypod.cherri             the Shortcut's source; build-shortcut.sh compiles and signs it
-docs/                   this guide, relay.md, roadmap.md, research/, checkpoints/
+docs/                   this guide, relay.md, roadmap.md, ux/components.md, research/, checkpoints/
 ```
 
 ## Privacy

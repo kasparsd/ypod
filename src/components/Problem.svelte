@@ -7,7 +7,7 @@
 
 <div class="slot" aria-live="assertive">
   {#if problem}
-    <div class="error" role="alert">
+    <div class="problem" role="alert">
       <p><strong>{problem.title}</strong> {problem.text}</p>
       {#if problem.steps.length || problem.detail}
         <details>
@@ -19,7 +19,7 @@
               {/each}
             </ul>
           {/if}
-          {#if problem.detail}<p class="detail">{problem.detail}</p>{/if}
+          {#if problem.detail}<p class="quiet">{problem.detail}</p>{/if}
         </details>
       {/if}
       {#if (problem.retry && (problem.again || app.input)) || problem.settings}

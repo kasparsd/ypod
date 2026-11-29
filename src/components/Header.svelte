@@ -5,12 +5,16 @@
   const source = $derived(currentSource());
 </script>
 
-<header>
+<header class="row">
   <h1>ypod</h1>
-  <div class="head-right">
-    {#if app.busy}<span class="pulse" aria-hidden="true"></span>{/if}
-    <button type="button" class="pill" data-action="open-sources" aria-label={`Source: ${source.label}. Change.`} onclick={onsources}>
-      {source.label}
-    </button>
-  </div>
+  {#if app.busy}<span class="pulse" aria-hidden="true"></span>{/if}
+  <button
+    type="button"
+    class="bare source"
+    data-action="open-sources"
+    aria-label={`Source: ${source.label}. Change.`}
+    onclick={onsources}
+  >
+    <span>{source.label}</span><span class="caret" aria-hidden="true"></span>
+  </button>
 </header>

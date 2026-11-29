@@ -1,143 +1,320 @@
+/* ypod's stylesheet, in FediTap's system: system fonts and colours only, light and dark from
+   color-scheme, monochrome. Elements are styled first; a class exists only where an element alone
+   cannot do the job: .row .field .actions .list .card .problem .quiet .primary .bare .dock .sheet.
+   Two font sizes (1rem, --small), two weights (400, 600), four spaces, one radius, one border, one
+   focus ring. No shadows, gradients, tinted boxes or side borders: a tint means "this can be pressed". */
+
+/* Tokens */
 :root {
   color-scheme: light dark;
-  --bg: #ffffff;
-  --fg: #111114;
-  --muted: #565d6b;
-  --card: #f2f3f5;
-  --line: #d4d7dd;
-  --accent: #00cbff;
-  --on-accent: #00141c;
-  --err-bg: #fdecef;
-  --err-fg: #8a1230;
-  --ok: #2e9e57;
-  --dock: 0px;
+  accent-color: CanvasText;
+  font:
+    1rem / 1.45 system-ui,
+    sans-serif;
+  --quiet: color-mix(in srgb, CanvasText 65%, Canvas); /* supportive text */
+  --line: color-mix(in srgb, CanvasText 45%, Canvas); /* borders and separators */
+  --fill: color-mix(in srgb, CanvasText 8%, Canvas); /* a button at rest; a field is not tinted */
+  --fill-off: color-mix(in srgb, CanvasText 4%, Canvas);
+  --fill-pressed: color-mix(in srgb, CanvasText 16%, Canvas);
+  --danger: color-mix(in srgb, red 70%, CanvasText); /* errors only */
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --small: 0.875rem;
+  --radius: 0.5rem;
+  --rule: 1px solid var(--line);
+  --focus: 2px solid CanvasText;
+  --target: 2.75rem; /* minimum touch target */
+  --dock: 13rem; /* room the page keeps for the player once it is docked */
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0b0b0c;
-    --fg: #f4f4f5;
-    --muted: #a4a9b4;
-    --card: #1b1b1e;
-    --line: #34343a;
-    --err-bg: #3a1520;
-    --err-fg: #ffc4d0;
-  }
-}
-* {
+
+/* Page: one centred column, spaced by one rule. */
+*,
+::before,
+::after {
   box-sizing: border-box;
 }
 [hidden] {
-  display: none;
+  /* biome-ignore lint/complexity/noImportantStyles: author display rules must not override [hidden] */
+  display: none !important;
 }
 html {
-  -webkit-text-size-adjust: 100%;
+  scrollbar-gutter: stable;
 }
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--fg);
-  font:
-    17px / 1.4 -apple-system,
-    system-ui,
-    sans-serif;
-  padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 24px
-    max(16px, env(safe-area-inset-left));
-}
-body.has-dock {
-  padding-bottom: 210px;
+  background: Canvas;
+  color: CanvasText;
+  overflow-wrap: anywhere;
 }
 main {
-  max-width: 560px;
-  margin: 0 auto;
-  display: grid;
-  gap: 16px;
+  max-inline-size: 36rem;
+  margin-inline: auto;
+  padding-inline: max(var(--space-2), env(safe-area-inset-right))
+    max(var(--space-2), env(safe-area-inset-left));
+  padding-block: max(var(--space-2), env(safe-area-inset-top)) var(--space-3);
 }
-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+body.has-dock main {
+  padding-block-end: var(--dock);
 }
-h1 {
-  font-size: 28px;
+:where(h1, h2, p, ul, ol, fieldset) {
   margin: 0;
-  letter-spacing: -0.02em;
 }
-.head-right {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
+:where(main, section, form, fieldset, details, dialog) > * + * {
+  margin-block-start: var(--space-2);
 }
-button,
-input,
-textarea,
-select {
-  font: inherit;
+:where(h1, h2) + * {
+  margin-block-start: var(--space-1);
+}
+:where(details > summary) + * {
+  margin-block-start: 0;
+}
+:where(details) + details {
+  margin-block-start: 0;
+}
+h1,
+h2,
+strong,
+label {
+  font-size: inherit;
+  font-weight: 600;
+}
+ul,
+ol {
+  padding-inline-start: var(--space-3);
+}
+a {
   color: inherit;
 }
+:focus-visible {
+  outline: var(--focus);
+  outline-offset: 2px;
+}
+:where(p, li) {
+  text-wrap: pretty;
+}
+
+/* Supportive text, status and alerts are plain text. */
+.quiet,
+[role="status"] {
+  color: var(--quiet);
+  font-size: var(--small);
+}
+[role="status"]:empty {
+  display: none;
+}
+[role="status"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* Form */
+label {
+  display: block;
+}
+input,
+button,
+.button,
+summary {
+  font: inherit;
+}
+input {
+  display: block;
+  inline-size: 100%;
+  min-block-size: var(--target);
+  padding: var(--space-1) var(--space-2);
+  border: var(--rule);
+  border-radius: var(--radius);
+  background: Canvas;
+  color: inherit;
+}
+label + :is(input, .field) {
+  margin-block-start: var(--space-1);
+}
+::placeholder {
+  color: var(--quiet);
+}
+[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+/* Field: an input with a small button inside its trailing end. The wrapper draws the border. */
+.field {
+  display: flex;
+  overflow: hidden;
+  border-radius: var(--radius);
+  outline: var(--rule);
+  outline-offset: -1px;
+  background: Canvas;
+}
+.field:has(input:focus-visible) {
+  outline: var(--focus);
+  outline-offset: 2px;
+}
+.field:has([aria-invalid="true"]) {
+  outline-color: var(--danger);
+}
+.field > input {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+}
+.field > button {
+  position: relative;
+  flex: none;
+  align-self: center;
+  min-block-size: 2.25rem;
+  margin-inline-end: 0.25rem;
+  padding: 0 var(--space-1);
+  border-radius: calc(var(--radius) - 0.25rem);
+  font-size: var(--small);
+}
+.field > button::after {
+  content: "";
+  position: absolute;
+  inset: calc(-0.25rem - 1px) -1px;
+}
+.field > button:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Buttons: every control that acts is a bordered, tinted button; one filled primary per screen area. */
 button,
 .button {
-  min-height: 44px;
-  min-width: 44px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--card);
-  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-block-size: var(--target);
+  min-inline-size: var(--target);
+  padding: var(--space-1) var(--space-2);
+  border: var(--rule);
+  border-radius: var(--radius);
+  background: var(--fill);
+  color: CanvasText;
+  text-decoration: none;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-.button {
-  display: inline-grid;
-  place-items: center;
-  text-decoration: none;
+:is(main, section, form, fieldset, details, dialog) > :is(button, .button) {
+  display: flex;
+  inline-size: 100%;
 }
-button:disabled {
-  opacity: 0.4;
+:is(button, .button):hover:not(:disabled) {
+  border-color: CanvasText;
 }
-button:active:not(:disabled) {
-  opacity: 0.7;
+:is(button, .button):active:not(:disabled) {
+  background: var(--fill-pressed);
 }
-button.primary,
-.button.primary {
-  background: var(--accent);
-  color: var(--on-accent);
+.primary {
+  border-color: transparent;
+  background: CanvasText;
+  color: Canvas;
   font-weight: 600;
 }
-button.quiet {
+.primary:active:not(:disabled) {
+  background: var(--quiet);
+}
+.destructive {
+  color: var(--danger);
+}
+:is(button, .button):disabled {
+  border-color: var(--line);
+  background: var(--fill-off);
+  color: var(--quiet);
+  cursor: default;
+}
+/* A bare button: no border or tint, for chrome that isn't an action on content. */
+.bare {
+  --fill: transparent;
+  --fill-pressed: transparent;
+  border-color: transparent;
   background: transparent;
-  color: var(--muted);
+}
+.bare:hover:not(:disabled) {
+  border-color: transparent;
   text-decoration: underline;
-  text-underline-offset: 3px;
 }
-button.wide {
-  width: 100%;
-  margin-top: 10px;
+[aria-pressed="true"],
+[aria-current="true"] {
+  font-weight: 600;
 }
-.pill {
-  max-width: 55vw;
+[aria-current="true"] {
+  border-color: CanvasText;
+}
+
+/* Row: items side by side that wrap, spread to the edges. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+}
+.row > * {
+  margin-block: 0;
+}
+header.row {
+  flex-wrap: nowrap;
+}
+header.row h1 {
+  flex: 1;
+}
+.source {
+  flex: none;
+  max-inline-size: 60%;
+  padding-inline: var(--space-1);
+  white-space: nowrap;
+}
+.source > span:first-child {
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 15px;
-  color: var(--muted);
 }
-.icon-btn {
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  display: grid;
-  place-items: center;
-  background: transparent;
+.caret {
+  flex: none;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
 }
-:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
+
+/* Progress: a dot that pulses; still under reduced motion. */
+.pulse {
+  flex: none;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background: CanvasText;
+  animation: pulse 1.2s ease-in-out infinite;
 }
+@keyframes pulse {
+  50% {
+    opacity: 0.2;
+    transform: scale(0.6);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse,
+  .spin {
+    animation: none;
+  }
+}
+
+/* Icons: an inline svg beside its word, or alone in a button. */
 .icon {
-  width: 24px;
-  height: 24px;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  flex: none;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -149,243 +326,171 @@ button.wide {
   stroke: none;
 }
 
-label {
-  display: block;
-  font-weight: 600;
-  margin: 10px 0 6px;
-}
-form > label:first-child {
-  margin-top: 0;
-}
-.field {
-  display: flex;
-  gap: 8px;
-}
-.field input {
-  flex: 1;
-  min-width: 0;
-}
-input[type="url"],
-input[type="text"],
-input[type="password"] {
-  width: 100%;
-  min-height: 48px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--card);
-}
-input[aria-invalid="true"] {
-  border-color: var(--err-fg);
-}
-input::placeholder {
-  color: var(--muted);
-}
-.hint,
-.status {
-  color: var(--muted);
-  font-size: 15px;
-  margin: 6px 0 0;
-}
-.status {
-  min-height: 1.4em;
-  margin: -6px 0 0;
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.empty {
-  color: var(--muted);
-}
-.empty p {
-  margin: 0 0 6px;
-}
-.empty strong {
-  color: var(--fg);
-}
+/* Card: one object in a single outline: the link just read, or the queue to continue. */
 .card {
-  background: var(--card);
-  border-radius: 12px;
-  padding: 14px;
-  display: grid;
-  gap: 8px;
+  padding: var(--space-2);
+  border: var(--rule);
+  border-radius: var(--radius);
 }
-.card .t {
-  font-weight: 600;
-  overflow: hidden;
+.card > * + * {
+  margin-block-start: var(--space-1);
+}
+.card h2 {
   display: -webkit-box;
+  overflow: hidden;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
-.card .s {
-  color: var(--muted);
-  font-size: 15px;
+.card > :is(.actions, .row, button) {
+  margin-block-start: var(--space-2);
 }
+/* Actions: up to three equal buttons that wrap, never narrower than 7rem. */
 .actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 4px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(7rem, (100% - 2 * var(--space-1)) / 3), 1fr));
+  gap: var(--space-1);
 }
-.actions .primary {
-  flex: 1 1 100%;
-}
-.actions button:not(.primary) {
-  flex: 1;
-  background: var(--bg);
-}
-.actions .quiet {
-  flex: 0 0 auto;
-  background: transparent;
+.actions > button {
+  white-space: nowrap;
 }
 
+/* Problem: the one error card: a danger outline, a bold first line, buttons and a disclosure. */
+.problem {
+  padding: var(--space-2);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius);
+  color: var(--danger);
+}
+.problem > * + * {
+  margin-block-start: var(--space-1);
+}
+.problem strong {
+  display: block;
+}
+.problem :is(details, ul) {
+  font-size: var(--small);
+}
+.problem button {
+  color: CanvasText;
+}
 .slot:empty {
   display: none;
 }
-.error {
-  background: var(--err-bg);
-  color: var(--err-fg);
-  border-radius: 12px;
-  padding: 14px;
-  display: grid;
-  gap: 10px;
-}
-.error p {
-  margin: 0;
-}
-.error .row {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.error button {
-  background: rgba(127, 127, 127, 0.22);
-}
-.error details {
-  font-size: 14px;
-}
-.error ul {
-  margin: 6px 0 0;
-  padding-left: 20px;
-}
-.error .detail {
-  word-break: break-word;
-  opacity: 0.85;
-  margin-top: 6px;
-}
 
-.tip {
+/* List: a plain stack of rows; a row is a button, optionally followed by more. */
+.list {
   display: flex;
-  gap: 8px;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--card);
-  border-radius: 12px;
-  padding: 8px 4px 8px 14px;
-  color: var(--muted);
-  font-size: 15px;
-}
-details.shortcut {
-  background: var(--card);
-  border-radius: 12px;
-  padding: 0 14px;
-}
-details.shortcut summary,
-details.up > summary {
-  cursor: pointer;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  font-weight: 600;
-}
-details.shortcut p {
-  margin: 0 0 12px;
-  color: var(--muted);
-  font-size: 15px;
-}
-details.shortcut .button {
-  margin-bottom: 14px;
-}
-.local {
-  text-align: center;
-}
-
-.up ol {
+  flex-direction: column;
+  gap: var(--space-1);
   list-style: none;
-  margin: 0;
   padding: 0;
+}
+.list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+.list > li > .pick {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+  justify-content: flex-start;
+  text-align: start;
+}
+.list > li > .pick ~ button {
+  flex: 1;
+}
+.pick > .label {
   display: grid;
-  gap: 4px;
-  max-height: 40vh;
+  flex: 1;
+  min-inline-size: 0;
+}
+.pick .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pick .quiet {
+  font-weight: 400;
+}
+.pick .icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+/* Queue: rows without borders until one is current, so a long list stays calm. */
+.queue {
+  max-block-size: 40dvh;
   overflow: auto;
 }
-.up li button {
-  width: 100%;
-  text-align: left;
+.queue button {
+  inline-size: 100%;
+  justify-content: flex-start;
+  border-color: transparent;
   background: transparent;
-  border-radius: 10px;
-  padding: 10px 12px;
-  line-height: 1.3;
+  text-align: start;
 }
-.up li[aria-current="true"] button {
-  background: var(--card);
-  font-weight: 600;
-  box-shadow: inset 3px 0 0 var(--accent);
+.queue [aria-current="true"] button {
+  border-color: CanvasText;
 }
 
+/* Disclosure: the native element. */
+summary {
+  min-block-size: var(--target);
+  padding-block: calc((var(--target) - 1lh) / 2);
+  cursor: pointer;
+}
+
+/* Player: docked to the bottom edge, on the page's own colour, with the one prominent control. */
 .dock {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: var(--card);
-  border-top: 1px solid var(--line);
-  padding: 12px max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom))
-    max(16px, env(safe-area-inset-left));
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 1;
+  border-block-start: var(--rule);
+  background: Canvas;
+  padding: var(--space-1) max(var(--space-2), env(safe-area-inset-right))
+    max(var(--space-1), env(safe-area-inset-bottom)) max(var(--space-2), env(safe-area-inset-left));
 }
 .dock .inner {
-  max-width: 560px;
-  margin: 0 auto;
-  display: grid;
-  gap: 6px;
+  max-inline-size: 36rem;
+  margin-inline: auto;
+}
+.dock .inner > * + * {
+  margin-block-start: 0;
 }
 .dock .title {
-  font-weight: 600;
-  white-space: nowrap;
   overflow: hidden;
+  font-weight: 600;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .dock .author {
-  color: var(--muted);
-  font-size: 14px;
-  white-space: nowrap;
   overflow: hidden;
+  min-block-size: 1lh;
   text-overflow: ellipsis;
-  margin-top: -4px;
-  min-height: 1.2em;
+  white-space: nowrap;
 }
 .scrub {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-1);
+  color: var(--quiet);
+  font-size: var(--small);
   font-variant-numeric: tabular-nums;
-  font-size: 13px;
-  color: var(--muted);
 }
 .scrub input {
   flex: 1;
-  min-height: 44px;
+  min-inline-size: 0;
   padding: 0;
   border: 0;
   background: transparent;
-  accent-color: var(--accent);
 }
 .scrub span {
-  min-width: 48px;
+  min-inline-size: 3rem;
 }
 .scrub span:last-child {
-  text-align: right;
+  text-align: end;
 }
 .controls {
   display: flex;
@@ -393,182 +498,68 @@ details.shortcut .button {
   justify-content: space-between;
 }
 .controls > button {
-  background: transparent;
-  display: grid;
-  place-items: center;
   padding: 0;
 }
 .controls .txt {
-  font-size: 14px;
+  font-size: var(--small);
   font-weight: 600;
   line-height: 1;
 }
 .controls .toggle {
-  width: 64px;
-  height: 64px;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
   border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
 }
 .controls .toggle .icon {
-  width: 30px;
-  height: 30px;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
 }
 .controls .rate {
-  background: var(--bg);
-  border: 1px solid var(--line);
+  padding-inline: var(--space-1);
   font-weight: 600;
-  min-width: 60px;
 }
 .spin {
-  width: 30px;
-  height: 30px;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
   border: 3px solid currentColor;
-  border-right-color: transparent;
+  border-inline-end-color: transparent;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
-.pulse {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--accent);
-  animation: pulse 1s ease-in-out infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes pulse {
-  50% {
-    opacity: 0.25;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .spin,
-  .pulse {
-    animation: none;
-  }
-  .spin {
-    border-right-color: currentColor;
-    opacity: 0.5;
-  }
-}
 
+/* Dialog: native <dialog>, docked to the bottom edge as a sheet. */
 dialog {
-  border: 0;
-  border-radius: 18px;
-  padding: 20px;
-  width: min(520px, calc(100vw - 32px));
-  max-height: calc(100dvh - 32px);
-  background: var(--bg);
-  color: var(--fg);
+  inline-size: min(100%, 36rem);
+  max-block-size: calc(100dvh - 2 * var(--space-2));
+  margin-block: auto 0;
+  padding: var(--space-2);
+  padding-block-end: max(var(--space-2), env(safe-area-inset-bottom));
+  border: var(--rule);
+  border-block-end-width: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: Canvas;
+  color: CanvasText;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 dialog::backdrop {
-  background: rgba(0, 0, 0, 0.5);
+  background: color-mix(in srgb, var(--line) 50%, transparent);
+  overscroll-behavior: contain;
 }
-.sheet {
-  display: grid;
-  gap: 14px;
+.row.title {
+  position: sticky;
+  z-index: 1;
+  inset-block-start: calc(-1 * var(--space-2));
+  background: Canvas;
 }
-.sheet-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-right: -10px;
-}
-.sheet h2 {
-  margin: 0;
-  font-size: 20px;
-}
-.sheet .hint {
-  margin: 0;
-}
-.sources {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-}
-.sources li {
-  background: var(--card);
-  border-radius: 12px;
-  padding: 4px 8px 4px 4px;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 0 8px;
-}
-.sources li[aria-current="true"] {
-  box-shadow: inset 3px 0 0 var(--accent);
-}
-.sources .pick {
-  background: transparent;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  text-align: left;
-  min-width: 0;
-}
-.sources .label {
-  display: grid;
-  min-width: 0;
-}
-.sources .name {
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.sources .kind {
-  color: var(--muted);
-  font-size: 13px;
-}
-.sources .note {
-  grid-column: 1;
-  margin: 0 0 4px 16px;
-  font-size: 13px;
-}
-.sources .row {
-  grid-column: 2;
-  grid-row: 1;
-  display: flex;
-}
-.sources .row button {
-  padding: 0 10px;
-  font-size: 14px;
-}
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+.title button {
   flex: none;
-  background: var(--line);
+  margin-inline-start: auto;
 }
-.dot.ok {
-  background: var(--ok);
+.sheet > * + * {
+  margin-block-start: var(--space-2);
 }
-.dot.no {
-  background: var(--accent);
-}
-.add {
-  display: grid;
-}
-.about {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
+
+footer {
   text-align: center;
-}
-.about a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  button {
-    transition: opacity 0.15s;
-  }
 }

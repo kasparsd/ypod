@@ -35,9 +35,9 @@
   <TargetCard />
   <ResumeCard />
   {#if view === "start"}
-    <section class="empty">
+    <section>
       <p><strong>Paste a YouTube link, then tap Play.</strong></p>
-      <p>
+      <p class="quiet">
         Videos, playlists and whole channels. Audio only, and it keeps playing when your screen is off.
       </p>
     </section>
@@ -46,9 +46,9 @@
   {/if}
   <InstallTip />
   <Queue />
-  <p class="about">
+  <footer class="quiet">
     ypod is open source. <a href="https://github.com/kasparsd/ypod" target="_blank" rel="noopener noreferrer">View on GitHub</a>
-  </p>
+  </footer>
 </main>
 <Player />
 <SourcesSheet open={app.sourcesOpen} onclose={() => (app.sourcesOpen = false)} />
