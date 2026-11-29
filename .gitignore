@@ -1,0 +1,11 @@
+.DS_Store
+/.local/
+*_unsigned.shortcut
+
+# Dependencies.
+/node_modules/
+/dist/
+
+# End-to-end test output.
+/test-results/
+/playwright-report/
