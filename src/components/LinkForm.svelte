@@ -62,7 +62,7 @@
       type="submit"
       class:primary={!app.target}
       data-action="load" disabled={app.busy || !app.input.trim()}>
-      {app.busy ? "Loading…" : "Load"}
+      Load
     </button>
   </div>
   {#if pasteFailed}<p class="quiet">Long-press the box and choose Paste.</p>{/if}

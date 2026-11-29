@@ -1,10 +1,11 @@
 <script>
   import { app, browseChannel, clearTarget, playTarget } from "../state.svelte.js";
   import { clock } from "../lib/url.js";
+  import Icon from "./Icon.svelte";
 
   let play = $state();
   const target = $derived(app.target);
-  const queued = $derived(app.queue.length > 0);
+  const queued = $derived(app.queue.length > 0 && !app.finished);
   const isList = $derived(target?.kind !== "video");
   const kind = $derived(
     target?.kind === "video" ? "Video" : target?.kind === "channel" ? "Channel" : "Playlist",
@@ -30,6 +31,11 @@
     <button type="button" class="primary" data-action="play" bind:this={play} onclick={() => playTarget("now")}>
       {isList ? "Play all" : "Play"}
     </button>
+    {#if target.kind === "video" && target.channelId}
+      <button type="button" class="more" data-action="more" onclick={() => browseChannel(target.channelId, target.author)}>
+        <span>More from {target.author || "this channel"}</span><Icon name="chevron" />
+      </button>
+    {/if}
     {#if isList}
       <!-- The videos themselves: tap one to start there; the rest follow it in the queue. -->
       <ul class="list rows items" aria-label="Videos in this {kind.toLowerCase()}">
@@ -44,11 +50,6 @@
       </ul>
     {/if}
     <div class="actions">
-      {#if target.kind === "video" && target.channelId}
-        <button type="button" data-action="more" onclick={() => browseChannel(target.channelId, target.author)}>
-          More from {target.author || "this channel"}
-        </button>
-      {/if}
       {#if queued}
         <button type="button" data-action="next" onclick={() => playTarget("next")}>Play next</button>
         <button type="button" data-action="enqueue" onclick={() => playTarget("end")}>Add to queue</button>

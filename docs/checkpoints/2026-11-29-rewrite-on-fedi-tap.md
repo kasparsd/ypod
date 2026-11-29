@@ -20,3 +20,9 @@ An independent review ([research/ux-review-2026-11-29.md](../research/ux-review-
 - Screen readers.
 
 See the [roadmap](../roadmap.md) for who does what next.
+
+## Follow-up: an independent product and architecture review (2026-11-29)
+
+Two reviews were run on the product as built ([product](../research/ypod-product-review-2026-11-29.md), [architecture](../research/ypod-architecture-review-2026-11-29.md)). The architecture review reproduced a blocker in Chrome: **Add to queue and Play next silenced the track that was playing**, while the player still showed "playing". It is fixed test-first: the end-to-end test that reproduces it failed on the old code and passes now, with tests for the finished-queue case and for "Try again" after the queue is edited. The other findings (overlapping requests, failover marking servers bad on a Cancel or a deleted video, the retry counter, the relay's Docker updater and request limits, the shared origin, no unit tests for the player) are listed in the architecture report and not fixed yet.
+
+A live run of the real app against the built-in free server, from a cloud sandbox, could not load any video, playlist or channel: the server answers its stats endpoint and refuses everything else. Whether it works from a home connection is not known; the owner's own device test found playback works.

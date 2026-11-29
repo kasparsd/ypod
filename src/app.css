@@ -380,11 +380,6 @@ header.row h1 {
 .actions > button {
   white-space: nowrap;
 }
-/* "More from {channel}" can be long: it takes its own line and wraps. */
-.actions > [data-action="more"] {
-  grid-column: 1 / -1;
-  white-space: normal;
-}
 
 /* Problem: the one error card: a danger outline, a bold first line, buttons and a disclosure. */
 .problem {
@@ -617,13 +612,6 @@ summary {
   font-size: var(--small);
   font-weight: 600;
 }
-/* A quiet "More from {channel}" under the player's page content: text, not another full-width button. */
-.more {
-  justify-content: flex-start;
-  padding-inline: 0;
-  color: var(--quiet);
-  font-size: var(--small);
-}
 .spin {
   inline-size: 1.5rem;
   block-size: 1.5rem;
@@ -673,4 +661,107 @@ dialog::backdrop {
 
 footer {
   text-align: center;
+}
+
+/* Pill: a notice laid over the bottom of the screen (above the player when there is one), one look for all of
+   them: Loading, Buffering, Added to the queue, the slow-server notice with its Cancel. Inverted colours so it
+   stands apart from the page in light and dark. It takes no room in the page and lets taps through, except
+   on its own button, so nothing moves when it comes or goes. */
+.pill {
+  position: fixed;
+  z-index: 3;
+  inset-inline: var(--space-2);
+  inset-block-end: max(var(--space-2), env(safe-area-inset-bottom));
+  inline-size: max-content;
+  max-inline-size: min(30rem, calc(100% - 2 * var(--space-2)));
+  margin: 0 auto;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid transparent; /* forced colours repaint the fill: the edge keeps it apart from the page */
+  border-radius: calc(var(--target) / 2);
+  background: CanvasText;
+  color: Canvas;
+  font-size: var(--small);
+  text-align: center;
+  justify-content: center;
+  pointer-events: none;
+  animation: pill-in 0.2s ease-out;
+}
+body.has-dock .pill {
+  inset-block-end: calc(var(--dock) + var(--space-1));
+}
+.pill button {
+  min-block-size: 0;
+  padding-block: 0;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  pointer-events: auto;
+}
+@keyframes pill-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+@media (forced-colors: active) {
+  .pill {
+    background: Canvas;
+    color: CanvasText;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pill {
+    animation: none;
+  }
+}
+
+/* Placeholder: grey bars the size of the card that is about to arrive, so what is below it doesn't jump. */
+.skeleton .bar {
+  display: block;
+  block-size: 1rem;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--line) 35%, Canvas);
+  animation: skeleton 1.4s ease-in-out infinite;
+}
+.skeleton .bar.short {
+  inline-size: 20%;
+  block-size: 1.2rem;
+}
+.skeleton .bar.title {
+  inline-size: 55%;
+}
+.skeleton .bar.mid {
+  inline-size: 35%;
+  block-size: 1.2rem;
+}
+.skeleton .bar.action {
+  margin-block-start: var(--space-2);
+  block-size: var(--target);
+}
+@keyframes skeleton {
+  50% {
+    opacity: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton .bar {
+    animation: none;
+  }
+}
+
+/* Load changes from filled to outlined when a card arrives. It keeps one weight and a floor on its width, so the
+   field beside it never resizes at that moment (bold and regular text differ in width in most fonts). */
+[data-action="load"] {
+  min-inline-size: 5rem;
+  font-weight: 600;
+}
+
+/* "More from {channel}": a full-width button under Play, label at the start and a chevron at the end,
+   so it reads as somewhere to go. */
+.more {
+  justify-content: space-between;
+}
+.more > .icon {
+  inline-size: 1rem;
+  block-size: 1rem;
 }
