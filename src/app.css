@@ -571,7 +571,18 @@ summary {
   block-size: 1.75rem;
 }
 .controls .rate {
+  inline-size: auto;
+  min-inline-size: var(--target);
+  padding-inline: var(--space-1);
+  font-size: var(--small);
   font-weight: 600;
+}
+/* A quiet "More from {channel}" under the player's page content: text, not another full-width button. */
+.more {
+  justify-content: flex-start;
+  padding-inline: 0;
+  color: var(--quiet);
+  font-size: var(--small);
 }
 .spin {
   inline-size: 1.5rem;

@@ -55,7 +55,7 @@
   <!-- The player is fixed to the bottom edge; it sits before the long queue so keyboard users reach it first. -->
   <Player />
   {#if playing?.channelId && !app.target}
-    <button type="button" data-action="more-playing" onclick={() => browseChannel(playing.channelId, playing.author)}>
+    <button type="button" class="bare more" data-action="more-playing" onclick={() => browseChannel(playing.channelId, playing.author)}>
       More from {playing.author || "this channel"}
     </button>
   {/if}
