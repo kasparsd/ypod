@@ -375,6 +375,11 @@ header.row h1 {
 .actions > button {
   white-space: nowrap;
 }
+/* "More from {channel}" can be long: it takes its own line and wraps. */
+.actions > [data-action="more"] {
+  grid-column: 1 / -1;
+  white-space: normal;
+}
 
 /* Problem: the one error card: a danger outline, a bold first line, buttons and a disclosure. */
 .problem {
@@ -443,6 +448,21 @@ header.row h1 {
 .pick .icon {
   inline-size: 1rem;
   block-size: 1rem;
+}
+
+/* The videos of a playlist or channel, to choose from: a scrolling list of rows, titles in full. */
+.items {
+  max-block-size: 50dvh;
+  overflow: auto;
+}
+.items .name {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+.items .pick > .quiet {
+  flex: none;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Queue: rows without borders until one is current, so a long list stays calm. */

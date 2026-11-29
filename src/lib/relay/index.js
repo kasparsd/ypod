@@ -32,6 +32,7 @@ export const relay = {
       title: String(json.title ?? ""),
       author: String(json.author ?? ""),
       duration: Number(json.duration) || 0,
+      channelId: typeof json.channelId === "string" ? json.channelId : "",
       audioUrl: audio.href,
       expires: Number(json.expires) > 0 ? Number(json.expires) : Date.now() + 3600e3,
       server: source.origin,
@@ -46,7 +47,12 @@ export const relay = {
     });
     const items = (json.items ?? [])
       .filter((i) => i?.id)
-      .map((i) => ({ id: i.id, title: i.title ?? "" }));
+      .map((i) => ({
+        id: i.id,
+        title: i.title ?? "",
+        author: i.author ?? "",
+        duration: Number(i.duration) || 0,
+      }));
     if (!items.length) throw emptyList();
     return {
       title: json.title || (parsed.list ? "Playlist" : parsed.channel.replace(/^channel\//u, "")),

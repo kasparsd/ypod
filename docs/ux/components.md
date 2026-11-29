@@ -19,7 +19,7 @@ ypod looks like a clean, well-made web page that uses the browser's own elements
 |---|---|
 | Header | `header.row`: the name as an `h1` at body size and weight 600, and a bare **Settings** button. The active source is shown inside Settings, not in the header. A pulsing dot shows while a link is read |
 | Link field | `.field`: an input with a small Paste button inside its trailing end, then the primary Load |
-| Loaded link | `section.card`: kind and title, a primary Play, and `.actions` (Play next, Add to queue, Clear) |
+| Loaded link | `section.card`: kind and title, a primary Play (Play all for a list), and `.actions` (More from the channel, Play next, Add to queue, Clear). A playlist or channel shows its videos as `ul.list.items`, a scrolling stack of bordered rows (title in full, length at the end); a tap starts there |
 | Problem | `.problem`, with `role="alert"` |
 | Player | `.dock`, fixed to the bottom on the page's own colour with a rule above it. Transport buttons are `.bare`; play/pause is the round primary; speed is a native `select` (one tap, the system picker) styled like a button |
 | Queue | `details` with `ol.list.queue`: borderless rows until one is current, each with a bare Remove (never on the one playing), and Clear what's up next. No reordering: Play next puts something where it should go, and dragging is poor on touch |

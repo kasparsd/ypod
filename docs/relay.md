@@ -42,8 +42,8 @@ Everything is a `GET`. Answers are JSON.
 |---|---|---|
 | `/ypod.json` | none, CORS open to any page | `{ "name": "ypod-relay", "api": 1, "auth": "bearer" }`. How the page recognises a relay |
 | `/v1/check` | Bearer | `{ "ok": true }`. Validates the token |
-| `/v1/resolve?id=<video id>` | Bearer | `{ id, title, author, duration, audioUrl, expires }`. `audioUrl` is on the relay's own origin, signed and good for six hours; `expires` is in milliseconds |
-| `/v1/list?list=<playlist id>` or `?channel=<@handle or channel/UC…>` | Bearer | `{ title, items: [{ id, title }] }`, at most 200 |
+| `/v1/resolve?id=<video id>` | Bearer | `{ id, title, author, duration, channelId, audioUrl, expires }`. `audioUrl` is on the relay's own origin, signed and good for six hours; `expires` is in milliseconds; `channelId` (`UC…`, empty when unknown) lets the page offer more from the channel |
+| `/v1/list?list=<playlist id>` or `?channel=<@handle or channel/UC…>` | Bearer | `{ title, items: [{ id, title, author, duration }] }`, at most 200; a channel lists its recent uploads, newest first |
 | `/v1/audio?id&exp&sig` | the signature | The audio, with `Range` support. Requests are made to YouTube in bounded 4 MB ranges, because open-ended ranges are throttled |
 
 The audio route takes a signed address instead of a header because an `<audio>` element can't send one. The signature covers the video id and the expiry, so an address can't be reused for another video or after it expires.

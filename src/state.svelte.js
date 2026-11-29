@@ -147,6 +147,7 @@ export async function loadLink(raw = app.input) {
         title: resolved.title,
         author: resolved.author,
         duration: resolved.duration,
+        channelId: resolved.channelId,
         t: parsed.t ?? 0,
         items: [
           {
@@ -154,6 +155,7 @@ export async function loadLink(raw = app.input) {
             title: resolved.title,
             author: resolved.author,
             duration: resolved.duration,
+            channelId: resolved.channelId,
             resolved,
           },
         ],
@@ -203,8 +205,36 @@ function announce() {
   say(
     t.kind === "video"
       ? `Loaded ${t.title}${t.author ? ` by ${t.author}` : ""}.`
-      : `Loaded ${t.kind} ${t.title}, ${t.count} videos.`,
+      : t.browse
+        ? `${t.title}, ${t.count} videos.`
+        : `Loaded ${t.kind} ${t.title}, ${t.count} videos.`,
   );
+}
+
+/** Shows a channel's recent videos to choose from: "More from" the video that is loaded or playing. */
+export async function browseChannel(channelId, name) {
+  if (!channelId) return;
+  app.status = "";
+  say("Loading…");
+  await runTask(async () => {
+    const source = currentSource();
+    const backend = backendFor(source);
+    if (!backend) throw sourceGone();
+    const found = await backend.list(source, { kind: "channel", channel: `channel/${channelId}` });
+    app.target = {
+      kind: "channel",
+      parsed: { kind: "channel", channel: `channel/${channelId}` },
+      title: `Recent from ${name || found.title}`,
+      browse: true,
+      author: name || "",
+      duration: 0,
+      count: found.items.length,
+      t: 0,
+      items: found.items.map((i) => ({ ...i, author: i.author || name || "" })),
+    };
+    announce();
+  });
+  if (app.problem) say("");
 }
 
 export function clearTarget() {
@@ -220,6 +250,7 @@ const plain = (item) => ({
   title: item.title,
   author: item.author,
   duration: item.duration,
+  channelId: item.channelId,
 });
 
 function saveSession() {
@@ -236,19 +267,20 @@ function saveSession() {
 }
 
 /** Play the loaded link now (replacing the queue), play it next, or add it to the end. */
-export function playTarget(mode = "now") {
+export function playTarget(mode = "now", from = 0) {
   const target = app.target;
   if (!target) return;
   // iOS only lets a later source swap play when the element was started inside the tap.
   unlock();
-  const items = target.items.map((i) => ({ ...i }));
+  // `from` starts a list at the item the person picked; what follows it stays queued.
+  const items = target.items.slice(from).map((i) => ({ ...i }));
   if (mode === "now" || app.queue.length === 0) {
     app.queue = items;
     app.idx = -1;
     retried = 0;
     app.target = null;
     app.input = "";
-    startIndex(0, target.t || 0);
+    startIndex(0, from === 0 ? target.t || 0 : 0);
     focus("[data-action=toggle]");
     return;
   }
@@ -335,6 +367,7 @@ async function startIndex(i, startAt = 0, fromError = false) {
       item.title = resolved.title || item.title;
       item.author = resolved.author || item.author;
       item.duration = resolved.duration || item.duration;
+      item.channelId = resolved.channelId || item.channelId;
     }
     app.title = item.title || item.id;
     app.author = item.author || "";

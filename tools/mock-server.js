@@ -25,6 +25,7 @@ const VIDEOS = {
   noaudio0000: { title: "A video without audio", author: "Silent Sam", pitch: 0 },
 };
 const SECONDS = 8;
+const CHANNEL = "UCmock0000000000000000";
 const RATE = 8000;
 
 function tone(pitch) {
@@ -115,6 +116,7 @@ function invidious(port, { down = false } = {}) {
       return send(res, 200, {
         title: v.title,
         author: v.author,
+        authorId: CHANNEL,
         lengthSeconds: SECONDS,
         adaptiveFormats: v.pitch
           ? [
@@ -130,7 +132,12 @@ function invidious(port, { down = false } = {}) {
     }
     const videos = Object.entries(VIDEOS)
       .filter(([, v]) => v.pitch)
-      .map(([key, v]) => ({ videoId: key, title: v.title }));
+      .map(([key, v]) => ({
+        videoId: key,
+        title: v.title,
+        author: v.author,
+        lengthSeconds: SECONDS,
+      }));
     if (path === "/api/v1/playlists/PLmock1")
       return send(res, 200, { title: "Mock playlist", videos });
     if (path.startsWith("/api/v1/playlists/"))
@@ -151,12 +158,17 @@ function relayServer(mediaPort) {
   const fakeYtdlp = async (args) => {
     const url = args.at(-1);
     if (args.includes("--flat-playlist")) {
-      if (url.includes("PLmock1") || url.includes("@mock")) {
+      if (url.includes("PLmock1") || url.includes("@mock") || url.includes(CHANNEL)) {
         return {
-          title: url.includes("@mock") ? "Mock channel" : "Mock playlist",
+          title: url.includes("@mock") || url.includes(CHANNEL) ? "Mock channel" : "Mock playlist",
           entries: Object.entries(VIDEOS)
             .filter(([, v]) => v.pitch)
-            .map(([key, v]) => ({ id: key, title: v.title })),
+            .map(([key, v]) => ({
+              id: key,
+              title: v.title,
+              uploader: v.author,
+              duration: SECONDS,
+            })),
         };
       }
       throw new Error("ERROR: playlist does not exist");
@@ -167,6 +179,7 @@ function relayServer(mediaPort) {
     return {
       title: known.title,
       uploader: known.author,
+      channel_id: CHANNEL,
       duration: SECONDS,
       url: `http://localhost:${mediaPort}/media/${id}.wav`,
       ext: "wav",

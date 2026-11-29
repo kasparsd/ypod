@@ -33,11 +33,18 @@ beforeAll(async () => {
         ? {
             title: "Mix",
             entries: [
-              { id: ID, title: "One" },
+              { id: ID, title: "One", uploader: "Band", duration: 61 },
               { id: "bad", title: "x" },
             ],
           }
-        : { title: "Song", uploader: "Band", duration: 12, url: upstreamUrl, ext: "m4a" };
+        : {
+            title: "Song",
+            uploader: "Band",
+            duration: 12,
+            channel_id: "UCabcdefghijklmnopqrstuv",
+            url: upstreamUrl,
+            ext: "m4a",
+          };
     },
   });
   relayServer = relay.server();
@@ -88,7 +95,13 @@ describe("relay", () => {
   it("resolves a video to metadata and a signed address on its own origin", async () => {
     const r = await fetch(`${base}/v1/resolve?id=${ID}`, { headers: auth });
     const body = await r.json();
-    expect(body).toMatchObject({ id: ID, title: "Song", author: "Band", duration: 12 });
+    expect(body).toMatchObject({
+      id: ID,
+      title: "Song",
+      author: "Band",
+      duration: 12,
+      channelId: "UCabcdefghijklmnopqrstuv",
+    });
     expect(new URL(body.audioUrl).origin).toBe(base);
     expect(body.expires).toBeGreaterThan(Date.now());
   });
@@ -101,7 +114,10 @@ describe("relay", () => {
 
   it("lists a playlist, dropping malformed ids", async () => {
     const r = await fetch(`${base}/v1/list?list=PLabc123`, { headers: auth });
-    expect(await r.json()).toEqual({ title: "Mix", items: [{ id: ID, title: "One" }] });
+    expect(await r.json()).toEqual({
+      title: "Mix",
+      items: [{ id: ID, title: "One", author: "Band", duration: 61 }],
+    });
   });
 
   it("streams audio with ranges, signed", async () => {

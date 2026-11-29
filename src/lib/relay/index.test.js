@@ -48,7 +48,7 @@ describe("relay backend", () => {
       body: { title: "", items: [{ id: "a2yHORIkYIk", title: "One" }, { title: "no id" }] },
     }));
     expect((await relay.list(source, { list: "PLx" })).items).toEqual([
-      { id: "a2yHORIkYIk", title: "One" },
+      { id: "a2yHORIkYIk", title: "One", author: "", duration: 0 },
     ]);
     expect(globalThis.fetch.calls[0].url).toContain("list=PLx");
     await relay.list(source, { kind: "channel", channel: "@somebody" });

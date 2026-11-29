@@ -95,7 +95,14 @@ async function api(source, path, exclude = []) {
 }
 
 const toItems = (videos) =>
-  (videos ?? []).filter((v) => v?.videoId).map((v) => ({ id: v.videoId, title: v.title ?? "" }));
+  (videos ?? [])
+    .filter((v) => v?.videoId)
+    .map((v) => ({
+      id: v.videoId,
+      title: v.title ?? "",
+      author: v.author ?? "",
+      duration: Number(v.lengthSeconds) || 0,
+    }));
 
 export const invidious = {
   /** A video's metadata and a playable audio address. iOS plays AAC in MP4, not WebM/Opus. */
@@ -117,6 +124,7 @@ export const invidious = {
       title: json.title ?? "",
       author: json.author ?? "",
       duration: Number(json.lengthSeconds) || 0,
+      channelId: typeof json.authorId === "string" ? json.authorId : "",
       audioUrl: format.url,
       expires: expiryOf(format.url),
       server: base,
@@ -130,16 +138,19 @@ export const invidious = {
       if (!items.length) throw emptyList();
       return { title: json.title ?? "Playlist", items };
     }
-    let ucid;
-    try {
-      const { json } = await api(
-        source,
-        `/resolveurl?url=${encodeURIComponent(`https://www.youtube.com/${parsed.channel}`)}`,
-      );
-      ucid = json.ucid ?? json.browseId;
-    } catch (error) {
-      if (error instanceof Problem && error.code !== "all-down") throw noChannel(error.detail);
-      throw error;
+    // A channel named by its id needs no lookup; a handle is resolved to one first.
+    let ucid = /^channel\/(UC[\w-]+)$/u.exec(parsed.channel)?.[1];
+    if (!ucid) {
+      try {
+        const { json } = await api(
+          source,
+          `/resolveurl?url=${encodeURIComponent(`https://www.youtube.com/${parsed.channel}`)}`,
+        );
+        ucid = json.ucid ?? json.browseId;
+      } catch (error) {
+        if (error instanceof Problem && error.code !== "all-down") throw noChannel(error.detail);
+        throw error;
+      }
     }
     if (!ucid) throw noChannel();
     const { json } = await api(source, `/channels/${encodeURIComponent(ucid)}/videos`);

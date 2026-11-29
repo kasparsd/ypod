@@ -94,11 +94,31 @@ describe("invidious", () => {
     });
     expect(await invidious.list(PUBLIC, { list: "PLx" })).toEqual({
       title: "Mix",
-      items: [{ id: "a2yHORIkYIk", title: "One" }],
+      items: [{ id: "a2yHORIkYIk", title: "One", author: "", duration: 0 }],
     });
     expect((await invidious.list(PUBLIC, { kind: "channel", channel: "@somebody" })).items).toEqual(
-      [{ id: "bbbbbbbbbbb", title: "Two" }],
+      [{ id: "bbbbbbbbbbb", title: "Two", author: "", duration: 0 }],
     );
+  });
+
+  it("reads a video's channel and lists a channel named by id without a lookup", async () => {
+    globalThis.fetch = fakeFetch((url) => {
+      if (url.includes("/videos/a2yHORIkYIk"))
+        return { body: { ...video(`${A}/s`), authorId: "UCabc123" } };
+      if (url.includes("/channels/UCabc123/videos"))
+        return {
+          body: {
+            videos: [{ videoId: "bbbbbbbbbbb", title: "Two", author: "Band", lengthSeconds: 61 }],
+          },
+        };
+      return { status: 404 };
+    });
+    expect((await invidious.resolve(PUBLIC, "a2yHORIkYIk")).channelId).toBe("UCabc123");
+    const listed = await invidious.list(PUBLIC, { kind: "channel", channel: "channel/UCabc123" });
+    expect(listed.items).toEqual([
+      { id: "bbbbbbbbbbb", title: "Two", author: "Band", duration: 61 },
+    ]);
+    expect(globalThis.fetch.calls.some((c) => c.url.includes("/resolveurl"))).toBe(false);
   });
 
   it("discovers servers from the directory and keeps them for hours", async () => {

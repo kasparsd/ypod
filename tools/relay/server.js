@@ -66,6 +66,7 @@ export function audioInfo(raw) {
   return {
     title: String(raw.title ?? ""),
     author: String(raw.uploader ?? raw.channel ?? ""),
+    channelId: /^UC[\w-]{20,30}$/u.test(raw.channel_id ?? "") ? raw.channel_id : "",
     duration: Number(raw.duration) || 0,
     streamUrl: format.url,
     headers: format.http_headers ?? raw.http_headers ?? {},
@@ -167,7 +168,12 @@ export function createRelay({
       title: String(raw.title ?? ""),
       items: (raw.entries ?? [])
         .filter((e) => e?.id && ID.test(e.id))
-        .map((e) => ({ id: e.id, title: String(e.title ?? "") })),
+        .map((e) => ({
+          id: e.id,
+          title: String(e.title ?? ""),
+          author: String(e.uploader ?? e.channel ?? ""),
+          duration: Number(e.duration) || 0,
+        })),
     };
     lists.set(cacheKey, { at: now(), value });
     return value;
@@ -265,6 +271,7 @@ export function createRelay({
         title: meta.title,
         author: meta.author,
         duration: meta.duration,
+        channelId: meta.channelId,
         audioUrl: `${base}/v1/audio?id=${id}&exp=${exp}&sig=${sign(id, exp)}`,
         expires: exp,
       });

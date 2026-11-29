@@ -15,8 +15,8 @@ The build adds a strict policy to `dist/index.html` (`vite.config.js`): `default
 A **source** is where audio comes from, as an account is where a Fediverse action goes in FediTap. Sources are saved in local storage (`src/lib/store.js`): a **relay** (the person's own server, with an access token), a named **Invidious** server, and the built-in **public pool** that is always there. One is selected. `src/state.svelte.js` knows no protocol; it reaches a source through `backendFor(source)` in `src/lib/sources.js`. Every backend has:
 
 ```
-resolve(source, id, { exclude })  -> { id, title, author, duration, audioUrl, expires, server }
-list(source, parsed)              -> { title, items: [{ id, title }] }
+resolve(source, id, { exclude })  -> { id, title, author, duration, channelId, audioUrl, expires, server }
+list(source, parsed)              -> { title, items: [{ id, title, author, duration }] }
 health(source)                    -> { ok, note }
 probe(origin)                     -> true when that address is this kind of server
 mediaFailed(source, resolved)     -> origins to try last when asking again
@@ -43,6 +43,7 @@ A new kind of source (a podcast feed, say) is a new folder in `src/lib/` with th
 - **Resume.** The position of each video is saved every five seconds and on pause (`ypod-pos`, capped at 300), and the queue is saved as `ypod-session`, without stream addresses. **Continue** on the start screen resumes it.
 - **Stream addresses expire.** `expires` comes from the address's `expire` parameter, else a five-hour guess; an item is played from its resolved address only while two minutes remain (`src/lib/audio-url.js`).
 - **Problems.** Every failure is a `Problem` (`src/lib/problem.js`): a bold title, one sentence, steps, and technical detail aside, shown directly under the input it belongs to (`Problem.svelte`). The retry button re-reads the link or restarts the item.
+- **Choosing from a list.** A playlist or channel card shows the videos themselves (title and length, from the list, with no extra request). **Play all** starts at the top; tapping a row starts there and queues what follows it (`playTarget("now", from)`). A video card, and the player while something plays, offer **More from {channel}**: the channel's recent videos as the same kind of list (`browseChannel`), from the `channelId` the source returns with a video. It is browsing, not autoplay: nothing is queued behind a single video on its own, because audio that carries on by itself after you chose one thing is a surprise.
 - **Offline start.** `public/sw.js` keeps the app shell (the page, its script and stylesheet, the manifest and icons) so the installed app opens with no connection. It answers nothing else: not audio, not a request with a `Range` header, nothing on another origin. Built files are served from the stored copy; the page is fetched first, so a release is picked up, and the stored copy is the fallback. It is registered only in the built page (`src/main.js`), through a Trusted Types policy `ypod-worker` that allows this origin only, and the CSP has `worker-src 'self'`. There is no offline listening: playing needs a source.
 - **Queue and speed.** Items can be removed from the queue (never the one playing) and what is up next can be cleared; there is no reordering by design. Speed is a native `select` of 1× to 3×.
 - **Local files.** **Play audio files from this device** queues files as object URLs. They can't be resumed after a reload.

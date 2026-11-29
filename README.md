@@ -11,6 +11,7 @@ ypod is a small static web app, with no backend of its own. Audio comes from a *
 ## What it does
 
 - **Video, playlist or channel.** The link is read first and shown as a card; nothing plays until you press a button. `t=` start offsets are honoured.
+- **Pick what to play.** A playlist or channel shows its videos: tap one to start there, or **Play all**. **More from** a video's channel shows its recent uploads.
 - **Play, Play next, Add to queue.** While something plays, a new link can wait its turn.
 - **Resumes** where you left off, per video, and offers to continue the last queue.
 - **Speed 1×–3×** with natural pitch, back 15 s and forward 30 s, and lock-screen controls.

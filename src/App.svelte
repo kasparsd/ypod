@@ -12,8 +12,9 @@
   import ShortcutCard from "./components/ShortcutCard.svelte";
   import SourcesSheet from "./components/SourcesSheet.svelte";
   import TargetCard from "./components/TargetCard.svelte";
-  import { app, init, initPlayer } from "./state.svelte.js";
+  import { app, browseChannel, init, initPlayer } from "./state.svelte.js";
 
+  const playing = $derived(app.queue[app.idx]);
   const view = $derived(app.target ? "loaded" : app.queue.length ? "playing" : "start");
 
   onMount(() => {
@@ -53,6 +54,11 @@
   <InstallTip />
   <!-- The player is fixed to the bottom edge; it sits before the long queue so keyboard users reach it first. -->
   <Player />
+  {#if playing?.channelId && !app.target}
+    <button type="button" data-action="more-playing" onclick={() => browseChannel(playing.channelId, playing.author)}>
+      More from {playing.author || "this channel"}
+    </button>
+  {/if}
   <Queue />
   <footer class="quiet">
     ypod is open source. <a href="https://github.com/kasparsd/ypod" target="_blank" rel="noopener noreferrer">View on GitHub</a>
