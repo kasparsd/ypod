@@ -85,7 +85,7 @@
     shared and often down.
   </p>
   <p role="status" class="quiet" aria-live="polite">{notice}</p>
-  <ul class="list" data-testid="sources">
+  <ul class="list rows" data-testid="sources">
     {#each sources as source (source.id)}
       <li data-source={source.id} class:confirm={confirming === source.id}>
         {#if confirming === source.id}

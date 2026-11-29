@@ -32,7 +32,7 @@
     </button>
     {#if isList}
       <!-- The videos themselves: tap one to start there; the rest follow it in the queue. -->
-      <ul class="list items" aria-label="Videos in this {kind.toLowerCase()}">
+      <ul class="list rows items" aria-label="Videos in this {kind.toLowerCase()}">
         {#each target.items as item, i (item.id + i)}
           <li>
             <button type="button" class="pick" data-action="pick" onclick={() => playTarget("now", i)}>

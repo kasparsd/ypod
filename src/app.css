@@ -437,6 +437,32 @@ header.row h1 {
   flex: none;
   inline-size: 1rem;
 }
+/* Rows: a list of things to choose from is rows, not boxes. No border or tint at rest (those mean an input
+   or a button), a hairline between rows, a tint only while hovered or pressed. The current one is bold with
+   a mark in front of it, never an outline. */
+.rows > li + li {
+  border-block-start: var(--rule);
+}
+.rows > li > .pick {
+  gap: var(--space-1);
+  padding-inline: 0;
+  border-color: transparent;
+  border-radius: 0;
+  background: transparent;
+}
+.rows > li > .pick:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--fill);
+}
+.rows > li > .pick:active:not(:disabled) {
+  background: var(--fill-pressed);
+}
+.rows > li > .pick[aria-current="true"] {
+  border-color: transparent;
+}
+.rows > li {
+  padding-block: 0.25rem;
+}
 .pick > .label {
   display: grid;
   flex: 1;
@@ -480,11 +506,6 @@ header.row h1 {
 }
 .queue > li > .pick {
   flex: 1 1 0;
-  border-color: transparent;
-  background: transparent;
-}
-.queue > li > .pick[aria-current="true"] {
-  border-color: CanvasText;
 }
 .queue .bare {
   flex: none;

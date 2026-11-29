@@ -1,5 +1,6 @@
 <script>
   import { app, clearUpcoming, playAt, removeFromQueue } from "../state.svelte.js";
+  import Icon from "./Icon.svelte";
   let list = $state();
 
   $effect(() => {
@@ -11,7 +12,7 @@
 {#if app.queue.length > 1}
   <details class="up">
     <summary>Queue · {app.idx + 1} of {app.queue.length}</summary>
-    <ol class="list queue" bind:this={list}>
+    <ol class="list rows queue" bind:this={list}>
       {#each app.queue as item, i (item.id + i)}
         <li>
           <button
@@ -21,7 +22,8 @@
             aria-current={i === app.idx ? "true" : undefined}
             onclick={() => playAt(i)}
           >
-            {item.title || item.id}
+            <span class="mark" aria-hidden="true">{#if i === app.idx}<Icon name="play" />{/if}</span>
+            <span class="label"><span class="name">{item.title || item.id}</span></span>
           </button>
           {#if i !== app.idx}
             <button
