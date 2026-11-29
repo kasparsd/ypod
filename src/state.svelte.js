@@ -90,8 +90,10 @@ function say(status) {
 /** Runs a read-only request with the busy state, the slow notice and a way to cancel. */
 async function runTask(work) {
   controller?.abort();
-  controller = new AbortController();
-  setRequestSignal(controller.signal);
+  // This task's own controller: a later task replaces `controller`, and must not be mistaken for this one.
+  const mine = new AbortController();
+  controller = mine;
+  setRequestSignal(mine.signal);
   app.busy = true;
   app.slow = false;
   app.problem = null;
@@ -102,14 +104,18 @@ async function runTask(work) {
   try {
     return await work();
   } catch (error) {
-    if (controller?.signal.aborted) say("Cancelled.");
-    else app.problem = asProblem(error);
+    if (mine.signal.aborted) {
+      if (controller === mine) say("Cancelled."); // replaced by a newer task: it speaks for itself
+    } else app.problem = asProblem(error);
     return undefined;
   } finally {
-    clearTimeout(slowTimer);
-    setRequestSignal(null);
-    app.busy = false;
-    app.slow = false;
+    // Only the newest task ends the busy state; an older one finishing late must not.
+    if (controller === mine) {
+      clearTimeout(slowTimer);
+      setRequestSignal(null);
+      app.busy = false;
+      app.slow = false;
+    }
   }
 }
 
@@ -419,6 +425,33 @@ async function begin(url, start) {
   await el.play();
 }
 
+/**
+ * Looks the next item up while this one plays, so moving on (the track ending, with the screen locked)
+ * needs no request. A failure is silent: it is looked up again when it is needed.
+ */
+async function prefetchNext() {
+  const next = app.queue[app.idx + 1];
+  if (!next || next.local || fresh(next.resolved) || next.prefetching) return;
+  const source = currentSource();
+  const backend = backendFor(source);
+  if (!backend) return;
+  next.prefetching = true;
+  try {
+    const resolved = await backend.resolve(source, next.id);
+    if (app.queue.includes(next)) {
+      next.resolved = resolved;
+      next.title = resolved.title || next.title;
+      next.author = resolved.author || next.author;
+      next.duration = resolved.duration || next.duration;
+      next.channelId = resolved.channelId || next.channelId;
+    }
+  } catch {
+    // nothing to do now; it is looked up when it is its turn
+  } finally {
+    next.prefetching = false;
+  }
+}
+
 export function retry() {
   const again = app.problem?.again;
   if (again) again();
@@ -554,6 +587,7 @@ export function initPlayer() {
     app.playing = true;
     app.buffering = false;
     retried = 0;
+    prefetchNext();
     if (/^(Buffering|Loading|Reconnecting)/u.test(app.status)) say("");
   });
   el.addEventListener("pause", () => {

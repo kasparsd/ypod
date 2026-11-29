@@ -32,7 +32,7 @@
       {isList ? "Play all" : "Play"}
     </button>
     {#if target.kind === "video" && target.channelId}
-      <button type="button" class="more" data-action="more" onclick={() => browseChannel(target.channelId, target.author)}>
+      <button type="button" class="more" data-action="more" disabled={app.busy} onclick={() => browseChannel(target.channelId, target.author)}>
         <span>More from {target.author || "this channel"}</span><Icon name="chevron" />
       </button>
     {/if}

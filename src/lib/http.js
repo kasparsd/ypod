@@ -21,6 +21,8 @@ export async function getJson(url, { token, timeout, signal } = {}) {
       signal: signal ?? requestSignal(timeout),
     });
   } catch (error) {
+    // A Cancel is the person's, not the server's: it must not look like a server that failed.
+    if (error?.name === "AbortError") throw error;
     throw unreachable(origin, error?.message);
   }
   if (response.status === 401 || response.status === 403) {

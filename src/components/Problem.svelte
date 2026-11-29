@@ -24,10 +24,14 @@
       {/if}
       {#if (problem.retry && (problem.again || app.input)) || problem.settings}
         <div class="row">
+          <!-- When no free server works the fix is a relay, so Settings comes first. -->
+          {#if problem.settings && problem.code === "all-down"}
+            <button type="button" data-action="sources" onclick={onsources}>Settings</button>
+          {/if}
           {#if problem.retry && (problem.again || app.input)}
             <button type="button" data-action="retry" onclick={retry}>Try again</button>
           {/if}
-          {#if problem.settings}
+          {#if problem.settings && problem.code !== "all-down"}
             <button type="button" data-action="sources" onclick={onsources}>Settings</button>
           {/if}
         </div>

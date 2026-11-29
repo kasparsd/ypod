@@ -5,6 +5,7 @@ import {
   emptyList,
   noAudio,
   noChannel,
+  notFound,
   Problem,
   unsupportedServer,
 } from "../problem.js";
@@ -17,6 +18,7 @@ import * as store from "../store.js";
 
 export const DIRECTORY = "https://api.invidious.io/instances.json";
 export const DEFAULT_SERVERS = ["https://yt.chocolatemoo53.com"];
+const HEALTH_VIDEO = "dQw4w9WgXcQ"; // a long-lived public video, looked up to see that a server really answers
 const POOL_TTL = 6 * 3600e3;
 const BAD_FOR = 10 * 60e3;
 
@@ -76,16 +78,28 @@ export async function serverOrder(source, exclude = []) {
   return [...ranked.filter((o) => !skip.includes(o)), ...ranked.filter((o) => skip.includes(o))];
 }
 
+// What a server says when the thing asked for is gone, as against the server itself failing.
+const GONE =
+  /unavailable|private|not found|does not exist|doesn't exist|deleted|removed|terminated|age.restricted|members.only/iu;
+const MAX_TRIES = 4; // servers tried for one request: a long list must not mean minutes of "Loading…"
+
 async function api(source, path, exclude = []) {
-  const order = await serverOrder(source, exclude);
+  const order = (await serverOrder(source, exclude)).slice(0, MAX_TRIES);
   let last;
   for (const base of order) {
     try {
       const json = await getJson(`${base}/api/v1${path}`, { timeout: 12000 });
-      if (json?.error) throw new Error(String(json.error));
+      if (json?.error) {
+        // A video that is gone is the same answer from every server: say so, and leave the servers alone.
+        if (GONE.test(String(json.error))) throw notFound(String(json.error));
+        throw new Error(String(json.error));
+      }
       markGood(base);
       return { json, base };
     } catch (error) {
+      if (error?.name === "AbortError" || error?.code === "not-found") throw error;
+      if (error instanceof Problem && [404, 410].includes(error.status))
+        throw notFound(error.detail);
       markBad(base);
       last = error;
     }
@@ -167,7 +181,13 @@ export const invidious = {
     const results = await Promise.all(
       origins.map(async (origin) => {
         try {
+          // A stats page that answers proves little: some servers serve it and refuse everything else. Look
+          // up a real video, the thing the person will ask for.
           await getJson(`${origin}/api/v1/stats`, { timeout: 8000 });
+          const found = await getJson(`${origin}/api/v1/videos/${HEALTH_VIDEO}?fields=title`, {
+            timeout: 12000,
+          });
+          if (!found?.title) throw new Error("no title in a video lookup");
           markGood(origin);
           return true;
         } catch {
@@ -179,7 +199,7 @@ export const invidious = {
     const working = results.filter(Boolean).length;
     return working
       ? { ok: true, note: source.pool ? `${working} of ${results.length} servers answer` : "" }
-      : { ok: false, note: "No server answered" };
+      : { ok: false, note: "No server could look up a video" };
   },
 
   /** The server's own answer to /api/v1/stats, when it is an Invidious server. */

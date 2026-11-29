@@ -28,7 +28,9 @@ mediaFailed(source, resolved)     -> origins to try last when asking again
 
 **Invidious** (`src/lib/invidious/`): the public pool reads the project's directory (`api.invidious.io/instances.json`) for servers that offer the API with CORS, remembers the list for six hours, remembers which servers failed (skipped for ten minutes), tries the last good one first, and fails over. A stream that fails marks its server and is asked for again, resuming in place, up to three times; the failed server is tried last, not dropped, so a lone server still gets another chance. Public servers go offline often and YouTube keeps blocking them, so this backend is best effort.
 
-**Health.** Saved sources are rechecked in the background when their last check is over an hour old (`refreshSources`); failures are a state shown as words in **Settings**, never an error screen. **Check** does it on demand, and for the free servers probes every one.
+**Failover rules** (`src/lib/invidious/index.js`). A failure marks a server bad only when it is the server's: a network failure, a 5xx, a refusal, a bot check. A **Cancel** is rethrown at once and marks nothing. A video, playlist or channel that is **gone** (a 404 or 410, or an error that says unavailable, private or removed) is the same answer from every server, so it is "Not available", with no retry and no server marked bad. One request tries at most four servers.
+
+**Health.** A server's health is a real lookup of a long-lived public video, after its stats page, because some servers answer stats and refuse everything else. Saved sources are rechecked in the background when their last check is over an hour old (`refreshSources`); failures are a state shown as words in **Settings**, never an error screen. **Check** does it on demand, and for the free servers probes every one.
 
 A new kind of source (a podcast feed, say) is a new folder in `src/lib/` with this interface, registered in `BACKENDS`.
 
@@ -49,6 +51,8 @@ A new kind of source (a podcast feed, say) is a new folder in `src/lib/` with th
 - **Queue and speed.** Items can be removed from the queue (never the one playing) and what is up next can be cleared; there is no reordering by design. Speed is a native `select` of 1× to 3×.
 - **Local files.** **Play audio files from this device** queues files as object URLs. They can't be resumed after a reload.
 - **Busy.** A read-only request runs through `runTask`: the header shows a pulsing dot, a skeleton card holds the place of the card to come, a slow notice with **Cancel** appears in the pill after six seconds, and cancelling aborts it (`src/lib/signal.js`). Playback requests are not cancellable.
+- **Prefetch.** Once a track is playing, the next item in the queue is looked up in the background (`prefetchNext`), so moving on, with the screen locked, needs no request. A failure is silent and the item is looked up when it is its turn.
+- **First run.** With no relay connected, the start screen says the free servers are often down and offers **Connect your own relay**, which opens Settings. When no free server works, the error leads with Settings and says to connect a relay.
 - **Notices.** What the app says (`say()` in `state.svelte.js`) is one pill over the bottom of the screen (`Messages.svelte`), above the player when there is one. Progress that ends in an ellipsis stays until something replaces it; a result goes by itself after about four seconds. The pill is always in the page, empty and out of view when there is nothing to say, so a screen reader announces what is put into it.
 
 ### Links in

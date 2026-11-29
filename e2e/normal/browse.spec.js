@@ -191,14 +191,15 @@ test("Try again after editing the queue restarts the item that failed, not anoth
 }) => {
   await open(page, baseURL);
   await load(page, PLAYLIST);
+  // The second song cannot be looked up (neither ahead of time nor when its turn comes).
+  await page.route("**/api/v1/videos/bbbbbbbbbbb*", (route) => route.abort());
   await page.locator("button[data-action=play]").click();
   await waitForPlaying(page);
-  await page.route("**/api/v1/videos/**", (route) => route.abort());
-  await page.locator("button[data-action=advance]").click(); // Second song cannot be resolved
+  await page.locator("button[data-action=advance]").click();
   await expect(page.getByRole("alert")).toBeVisible();
   await page.locator("details.up summary").click();
   await page.getByRole("button", { name: "Remove First song from the queue" }).click(); // the failed item is now first
-  await page.unroute("**/api/v1/videos/**");
+  await page.unroute("**/api/v1/videos/bbbbbbbbbbb*");
   await page.locator("button[data-action=retry]").click();
   await expect(page.locator("section.dock .title")).toHaveText("Second song");
   await waitForPlaying(page);
