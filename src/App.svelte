@@ -48,7 +48,6 @@
       </p>
     </section>
     {/if}
-    <ShortcutCard />
     <LocalFiles />
   {/if}
   <InstallTip />
@@ -60,6 +59,7 @@
     </button>
   {/if}
   <Queue />
+  <ShortcutCard />
   <footer class="quiet">
     ypod is open source. <a href="https://github.com/kasparsd/ypod" target="_blank" rel="noopener noreferrer">View on GitHub</a>
   </footer>

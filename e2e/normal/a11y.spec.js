@@ -206,7 +206,7 @@ test("the queue can be trimmed: remove one item, or clear what's up next", async
   await expect(page.locator("section.dock .title")).toHaveText("First song");
 });
 
-test("sharing instructions fit the phone: iPhone sees Apple, Android sees Android, a computer sees both", async ({
+test("sharing help is always there, collapsed, the same on every screen; the phone only decides the order", async ({
   browser,
   baseURL,
 }) => {
@@ -214,22 +214,39 @@ test("sharing instructions fit the phone: iPhone sees Apple, Android sees Androi
     "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
   const ANDROID =
     "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36";
-  for (const [userAgent, apple, android] of [
-    [IPHONE, 1, 0],
-    [ANDROID, 0, 1],
-    [undefined, 1, 1],
+  for (const [userAgent, first] of [
+    [IPHONE, "apple"],
+    [ANDROID, "android"],
+    [undefined, "apple"],
   ]) {
     const context = await browser.newContext({ userAgent });
     const page = await context.newPage();
     await open(page, baseURL);
-    await expect(page.locator("details.shortcut[data-platform=apple]")).toHaveCount(apple);
-    await expect(page.locator("details.shortcut[data-platform=android]")).toHaveCount(android);
-    if (apple) {
-      await page.locator("details.shortcut[data-platform=apple] summary").click();
-      await expect(page.locator("details.shortcut[data-platform=apple]")).toContainText("Paste"); // no Shortcut file yet
-    }
+    const items = page.locator("section[aria-label=Help] > details");
+    await expect(items).toHaveCount(2);
+    await expect(items.first()).toHaveAttribute("data-platform", first);
+    for (const item of await items.all()) expect(await item.evaluate((el) => el.open)).toBe(false); // collapsed
+    await items.locator("summary").first().click();
+    await expect(page.locator("details[data-platform=apple]")).toContainText(
+      first === "apple" ? "Paste" : "",
+    );
     await context.close();
   }
+});
+
+test("the sharing help stays through loading a link and playing", async ({ page, baseURL }) => {
+  await open(page, baseURL);
+  const help = page.locator("section[aria-label=Help] > details");
+  await expect(help).toHaveCount(2);
+  await load(page, SONG);
+  await expect(page.locator("section.target")).toBeVisible();
+  await expect(help).toHaveCount(2);
+  await page.locator("button[data-action=play]").click();
+  await waitForPlaying(page);
+  await expect(help).toHaveCount(2);
+  await expect(
+    page.getByRole("group").filter({ hasText: "How do I share a link from Android?" }),
+  ).toHaveCount(1);
 });
 
 test("the page follows the phone's text size and asks for more contrast when told to", async ({

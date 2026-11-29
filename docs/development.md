@@ -58,6 +58,8 @@ A new kind of source (a podcast feed, say) is a new folder in `src/lib/` with th
 | Android share target | `share_target` in the manifest: `GET ./?title&text&url`. Android usually puts the link in `text`, so the page takes the first HTTPS link from `url`, else `text` |
 | Android home-screen shortcut | `./?via=shortcut-paste` focuses the field and says to paste |
 
+Help on sharing is two collapsed questions (`ShortcutCard.svelte`): how to share from an iPhone, iPad or Mac, and from Android. It is on every screen, never hidden by device or by what is loaded; the phone only decides which question comes first. The Apple answer offers the Shortcut when the signed file is in the build, and says to use Home Screen and Paste until then.
+
 The page removes the query from the address bar once it has read it. Only HTTPS links are taken (`sharedLink` in `src/lib/url.js`), and `parseYouTube` accepts `youtu.be`, `youtube.com` (also `m.`, `music.`, `youtube-nocookie.com`) videos, Shorts, live and embeds, playlists, and `@handle` or `channel/UC…` pages. `t=` and `start=` offsets (`331`, `331s`, `1h2m3s`) are kept for the first item.
 
 ## Build the Shortcut
