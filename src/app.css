@@ -267,8 +267,13 @@ button,
 .bare {
   --fill: transparent;
   --fill-pressed: transparent;
+  padding-inline: 0; /* its text, not its padding, lines up with the column edge; min-inline-size keeps the tap target */
   border-color: transparent;
   background: transparent;
+}
+/* A bare button that ends a row sits flush with the right edge of the column. */
+:is(.row, .queue > li) > .bare {
+  justify-content: flex-end;
 }
 .bare:hover:not(:disabled) {
   border-color: transparent;
@@ -596,9 +601,14 @@ summary {
 /* Dialog: native <dialog>, docked to the bottom edge as a sheet. */
 dialog {
   inline-size: min(100%, 36rem);
+  max-inline-size: none; /* the browser's own limit leaves a gap at each side of a docked sheet */
   max-block-size: calc(100dvh - 2 * var(--space-2));
   margin-block: auto 0;
   padding: var(--space-2);
+  padding-inline: calc(
+    var(--space-2) -
+    1px
+  ); /* the 1px border makes its content line up with the page column */
   padding-block-end: max(var(--space-2), env(safe-area-inset-bottom));
   border: var(--rule);
   border-block-end-width: 0;
