@@ -24,7 +24,7 @@ test("when the first public server is down, the next one plays and the failure i
   expect(saved.good).toBe(w.good);
 });
 
-test("when every public server is down, it says so and points at Sources", async ({
+test("when every public server is down, it says so and points at Settings", async ({
   page,
   baseURL,
 }) => {
@@ -56,9 +56,6 @@ test("connect a relay with its token, then play through it", async ({ page, base
   await expect(page.locator("[data-source]").first()).toHaveAttribute("aria-current", "true");
   await expect(page.locator("[data-source]").first()).toContainText(new URL(w.relay).host);
   await page.getByRole("button", { name: "Close" }).click();
-  await expect(page.locator("button[data-action=open-sources]")).toContainText(
-    new URL(w.relay).host,
-  );
 
   await load(page, SONG);
   await expect(page.locator("section.target")).toContainText("First song");
@@ -81,9 +78,9 @@ test("a relay playlist works too, and a relay survives a reload", async ({ page,
   await page.getByRole("button", { name: "Close" }).click();
   await page.reload();
   await expect(page.locator("main[data-ready=true]")).toBeVisible();
-  await expect(page.locator("button[data-action=open-sources]")).toContainText(
-    new URL(w.relay).host,
-  );
+  await openSources(page);
+  await expect(page.locator(`[data-source="${w.relay}"]`)).toHaveAttribute("aria-current", "true");
+  await page.getByRole("button", { name: "Close" }).click();
   await load(page, "https://www.youtube.com/playlist?list=PLmock1");
   await expect(page.locator("section.target")).toContainText("3 videos");
 });

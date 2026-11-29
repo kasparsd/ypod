@@ -21,13 +21,13 @@ export const PUBLIC = Object.freeze({
   type: "invidious",
   pool: true,
   origin: "",
-  label: "Public servers",
+  label: "Free servers",
 });
 
 /** The backend a source uses, or undefined for a saved source of no known type. */
 export const backendFor = (source) => BACKENDS[source?.type];
 
-/** Public servers first in the list is no promise: they come last when someone connects their own. */
+/** The built-in free servers come last, after any the person has connected. */
 export const allSources = (saved) => [...saved, PUBLIC];
 
 /** The source with this id among the saved ones and the built-in one. */

@@ -23,6 +23,6 @@ ypod looks like a clean, well-made web page that uses the browser's own elements
 | Problem | `.problem`, with `role="alert"` |
 | Player | `.dock`, fixed to the bottom on the page's own colour with a rule above it. Transport buttons are `.bare`; play/pause is the round primary; speed is bordered |
 | Queue | `details` with `ol.list.queue`: borderless rows until one is current |
-| Sources | A bottom-docked `dialog` with `ul.list`: a pick button (check mark, name, kind and health) with Check and Remove beside it |
+| Settings | A bottom-docked `dialog` with `ul.list`: a pick button (check mark, name, kind and health) with Check and Remove beside it |
 
 New screens are built from these before anything new is added. A new class needs a screen that can't be built without it.

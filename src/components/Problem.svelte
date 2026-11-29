@@ -28,7 +28,7 @@
             <button type="button" data-action="retry" onclick={retry}>Try again</button>
           {/if}
           {#if problem.settings}
-            <button type="button" data-action="sources" onclick={onsources}>Sources</button>
+            <button type="button" data-action="sources" onclick={onsources}>Settings</button>
           {/if}
         </div>
       {/if}

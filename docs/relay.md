@@ -1,6 +1,6 @@
 # The ypod relay
 
-A relay is a small server you run on a clean connection (your home network) so ypod can play YouTube audio dependably. The page talks to it the way FediTap talks to a person's own server: you connect it once under **Sources**, with its address and an access token.
+A relay is a small server you run on a clean connection (your home network) so ypod can play YouTube audio dependably. The page talks to it the way FediTap talks to a person's own server: you connect it once in **Settings**, with its address and an access token.
 
 Why a relay at all: YouTube sends no CORS headers, stream addresses are bound to the IP that asked for them, and it blocks datacenter and Cloudflare Worker addresses ([the probing notes](research/probing-2026-11-09.md)). A residential address works, so the relay has to run on one. The relay is `tools/relay/server.js`: Node 22 or later plus a `yt-dlp` binary, no other dependencies.
 
@@ -23,7 +23,7 @@ The relay listens on `127.0.0.1:8787` and speaks plain HTTP. An HTTPS page can't
 - **Tailscale:** `tailscale serve --bg 8787` gives `https://<machine>.<tailnet>.ts.net`, reachable only from your devices.
 - **Cloudflare Tunnel** (or any reverse proxy with a certificate) to `localhost:8787`. Set `YPOD_PUBLIC_URL` to the public address when the proxy rewrites the `Host` header.
 
-Then in ypod open **Sources**, enter that address, and enter the token. A relay on the same device as the browser can be `http://localhost:8787`.
+Then in ypod open **Settings**, enter that address, and enter the token. A relay on the same device as the browser can be `http://localhost:8787`.
 
 | Variable | Meaning |
 |---|---|

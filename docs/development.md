@@ -28,7 +28,7 @@ mediaFailed(source, resolved)     -> origins to try last when asking again
 
 **Invidious** (`src/lib/invidious/`): the public pool reads the project's directory (`api.invidious.io/instances.json`) for servers that offer the API with CORS, remembers the list for six hours, remembers which servers failed (skipped for ten minutes), tries the last good one first, and fails over. A stream that fails marks its server and is asked for again, resuming in place, up to three times; the failed server is tried last, not dropped, so a lone server still gets another chance. Public servers go offline often and YouTube keeps blocking them, so this backend is best effort.
 
-**Health.** Saved sources are rechecked in the background when their last check is over an hour old (`refreshSources`); failures are a state shown as a dot in **Sources**, never an error screen. **Check** does it on demand, and for the public pool probes every server.
+**Health.** Saved sources are rechecked in the background when their last check is over an hour old (`refreshSources`); failures are a state shown as words in **Settings**, never an error screen. **Check** does it on demand, and for the free servers probes every one.
 
 A new kind of source (a podcast feed, say) is a new folder in `src/lib/` with this interface, registered in `BACKENDS`.
 
@@ -81,7 +81,7 @@ npm run e2e        # Playwright end-to-end tests (first run: npm run e2e:install
 | +3 | An Invidious server that answers 503 to everything |
 | +4 | An ordinary web page (neither a relay nor Invidious) |
 
-Videos `aaaaaaaaaaa`, `bbbbbbbbbbb` and `ccccccccccc` are eight-second tones; `noaudio0000` has no audio stream; playlist `PLmock1` and channel `@mock` hold the three. Add `http://localhost:8444` (the relay, with the token) under **Sources**; to use the pool, put `["http://localhost:8445"]` in the store's `pool.list` (the e2e helper does this), because the real directory only lists HTTPS servers. `/_mock/hits`, `/_mock/fail-media?n=1` and `/_mock/reset` on a mock server list its requests, make its next media requests fail, and clear both. `DELAY_MS` adds a delay to every answer.
+Videos `aaaaaaaaaaa`, `bbbbbbbbbbb` and `ccccccccccc` are eight-second tones; `noaudio0000` has no audio stream; playlist `PLmock1` and channel `@mock` hold the three. Add `http://localhost:8444` (the relay, with the token) in **Settings**; to use the pool, put `["http://localhost:8445"]` in the store's `pool.list` (the e2e helper does this), because the real directory only lists HTTPS servers. `/_mock/hits`, `/_mock/fail-media?n=1` and `/_mock/reset` on a mock server list its requests, make its next media requests fail, and clear both. `DELAY_MS` adds a delay to every answer.
 
 ## Lint, format, test and validate
 

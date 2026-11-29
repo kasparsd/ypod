@@ -493,7 +493,7 @@ export function initPlayer() {
         "Playback keeps failing",
         "The audio stopped and couldn't be restarted.",
         {
-          steps: ["Try again, or choose another source under Sources."],
+          steps: ["Try again, or choose another source in Settings."],
           detail: `media error ${el.error?.code ?? "?"}`,
           settings: true,
         },

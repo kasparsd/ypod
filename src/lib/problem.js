@@ -92,7 +92,7 @@ export const unauthorized = (origin, detail) =>
     "The server refused the token",
     `${host(origin)} didn't accept the access token.`,
     {
-      steps: ["Open Sources, remove this source and connect it again with the right token."],
+      steps: ["Open Settings, remove this source and connect it again with the right token."],
       detail,
       settings: true,
       retry: false,
@@ -118,7 +118,7 @@ export const allSourcesDown = (detail) =>
     {
       steps: [
         "Try again in a few minutes.",
-        "For something dependable, connect your own server under Sources.",
+        "For something dependable, connect your own server in Settings.",
       ],
       detail,
       settings: true,
@@ -154,7 +154,7 @@ export const sourceGone = () =>
   new Problem(
     "source-gone",
     "Source removed",
-    "That source was removed. Choose another under Sources.",
+    "That source was removed. Choose another in Settings.",
     {
       settings: true,
       retry: false,

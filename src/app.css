@@ -58,13 +58,13 @@ main {
 body.has-dock main {
   padding-block-end: var(--dock);
 }
-:where(h1, h2, p, ul, ol, fieldset) {
+:where(h1, h2, h3, p, ul, ol, fieldset) {
   margin: 0;
 }
 :where(main, section, form, fieldset, details, dialog) > * + * {
   margin-block-start: var(--space-2);
 }
-:where(h1, h2) + * {
+:where(h1, h2, h3) + * {
   margin-block-start: var(--space-1);
 }
 :where(details > summary) + * {
@@ -75,6 +75,7 @@ body.has-dock main {
 }
 h1,
 h2,
+h3,
 strong,
 label {
   font-size: inherit;

@@ -27,7 +27,7 @@
     return health.ok ? (health.note ? `Answers · ${health.note}` : "Answers") : "Not responding";
   };
   const kind = (source) =>
-    source.pool ? "Public pool, with failover" : source.type === "relay" ? "Your relay" : "Invidious server";
+    source.pool ? "Shared servers found online" : source.type === "relay" ? "Your relay" : "Invidious server";
 
   function reset() {
     server = "";
@@ -53,10 +53,11 @@
   }
 </script>
 
-<Sheet {open} title="Sources" {onclose}>
+<Sheet {open} title="Settings" {onclose}>
+  <h3>Audio source</h3>
   <p class="quiet">
-    Where ypod gets audio. Your own relay is the dependable choice; public servers are free and often
-    down.
+    Where ypod gets its audio. Connect your own relay for something dependable; the free servers are
+    shared and often down.
   </p>
   <ul class="list" data-testid="sources">
     {#each sources as source (source.id)}

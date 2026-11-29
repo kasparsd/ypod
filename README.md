@@ -14,7 +14,7 @@ ypod is a small static web app, with no backend of its own. Audio comes from a *
 - **Play, Play next, Add to queue.** While something plays, a new link can wait its turn.
 - **Resumes** where you left off, per video, and offers to continue the last queue.
 - **Speed 1×–3×** with natural pitch, back 15 s and forward 30 s, and lock-screen controls.
-- **Several sources.** Connect your relay once under **Sources**, switch with a tap, see which ones answer. A stream that fails is asked for again, away from the server that failed.
+- **Several sources.** Connect your relay once in **Settings**, switch with a tap, see which ones answer. A stream that fails is asked for again, away from the server that failed.
 - **Your own audio files** play from this device too.
 - **Installable.** Add it to the Home Screen on iOS and Android for the most reliable background playback.
 
@@ -25,11 +25,11 @@ ypod is a small static web app, with no backend of its own. Audio comes from a *
 
 ## Connect your own relay
 
-Public servers are free and unreliable: YouTube keeps blocking them. A relay is a small server you run on your home connection, and ypod talks to it with a token. Run it with `npm run relay` or Docker, put HTTPS in front (Tailscale is the easy way), then open **Sources** and enter its address and token. [docs/relay.md](docs/relay.md) has the steps, the protocol and the security notes.
+The free servers are shared and unreliable: YouTube keeps blocking them. A relay is a small server you run on your home connection, and ypod talks to it with a token. Run it with `npm run relay` or Docker, put HTTPS in front (Tailscale is the easy way), then open **Settings** and enter its address and token. [docs/relay.md](docs/relay.md) has the steps, the protocol and the security notes.
 
 ## Limits
 
-- Public servers go offline often. If playback fails, open **Sources** and **Check**, or connect a relay.
+- The free servers go offline often. If playback fails, open **Settings** and **Check**, or connect a relay.
 - Fetching YouTube audio through a relay or an Invidious server may go against YouTube's terms of service. Use it for personal listening at your own risk.
 - If the creator also publishes a podcast, a normal podcast app is the more reliable choice.
 
