@@ -18,6 +18,7 @@ export class Problem extends Error {
     this.detail = more.detail ?? "";
     this.settings = more.settings ?? false;
     this.retry = more.retry ?? true;
+    this.status = more.status ?? 0; // the HTTP status behind it, when there is one
   }
 }
 
@@ -107,18 +108,28 @@ export const serverError = (origin, status, detail) =>
     {
       detail,
       settings: true,
+      status,
     },
+  );
+
+/** The video, playlist or channel itself is gone, private or blocked: nothing wrong with the server. */
+export const notFound = (detail) =>
+  new Problem(
+    "not-found",
+    "Not available",
+    "YouTube says that video, playlist or channel isn't available. It may be private, removed or blocked.",
+    { detail, retry: false },
   );
 
 export const allSourcesDown = (detail) =>
   new Problem(
     "all-down",
     "No server could play this",
-    "Free public servers go offline often and YouTube keeps blocking them.",
+    "The free servers are often down or blocked by YouTube.",
     {
       steps: [
-        "Try again in a few minutes.",
-        "For something dependable, connect your own server in Settings.",
+        "For something dependable, connect your own relay in Settings.",
+        "Or try again in a few minutes.",
       ],
       detail,
       settings: true,

@@ -121,6 +121,81 @@ describe("invidious", () => {
     expect(globalThis.fetch.calls.some((c) => c.url.includes("/resolveurl"))).toBe(false);
   });
 
+  it("a Cancel is not the server's fault: it is rethrown and nothing is marked bad", async () => {
+    globalThis.fetch = fakeFetch(
+      () => new DOMException("The operation was aborted.", "AbortError"),
+    );
+    await expect(invidious.resolve(PUBLIC, "a2yHORIkYIk")).rejects.toMatchObject({
+      name: "AbortError",
+    });
+    expect(globalThis.fetch.calls).toHaveLength(1); // the other servers are not tried
+    expect(store.load().bad).toEqual({});
+  });
+
+  it("a video that is gone is the video's problem: one request, no server marked bad", async () => {
+    globalThis.fetch = fakeFetch(() => ({ status: 404, body: { error: "Video unavailable" } }));
+    await expect(invidious.resolve(PUBLIC, "a2yHORIkYIk")).rejects.toMatchObject({
+      code: "not-found",
+    });
+    expect(globalThis.fetch.calls).toHaveLength(1);
+    expect(store.load().bad).toEqual({});
+
+    globalThis.fetch = fakeFetch(() => ({ status: 200, body: { error: "This video is private" } }));
+    await expect(invidious.resolve(PUBLIC, "a2yHORIkYIk")).rejects.toMatchObject({
+      code: "not-found",
+    });
+    expect(store.load().bad).toEqual({});
+  });
+
+  it("a bot check is the server's problem: it is marked bad and the next one is tried", async () => {
+    globalThis.fetch = fakeFetch((url) =>
+      url.startsWith(A)
+        ? { status: 200, body: { error: "Sign in to confirm you're not a bot" } }
+        : { body: video(`${B}/s`) },
+    );
+    const r = await invidious.resolve(PUBLIC, "a2yHORIkYIk");
+    expect(r.server).toBe(B);
+    expect(store.load().bad[A]).toBeGreaterThan(0);
+  });
+
+  it("gives up after four servers instead of working through a long list", async () => {
+    store.updateNow((s) => ({
+      ...s,
+      pool: {
+        ts: Date.now(),
+        list: [
+          "https://1.example",
+          "https://2.example",
+          "https://3.example",
+          "https://4.example",
+          "https://5.example",
+          "https://6.example",
+        ],
+      },
+    }));
+    globalThis.fetch = fakeFetch(() => ({ status: 503 }));
+    await expect(invidious.resolve(PUBLIC, "a2yHORIkYIk")).rejects.toMatchObject({
+      code: "all-down",
+    });
+    expect(globalThis.fetch.calls).toHaveLength(4);
+  });
+
+  it("health is a real lookup, not just a stats page that answers", async () => {
+    const own = { id: A, type: "invidious", origin: A, label: "a.example" };
+    globalThis.fetch = fakeFetch((url) =>
+      url.includes("/stats")
+        ? { body: { software: { name: "invidious" } } }
+        : { status: 403, body: "forbidden" },
+    );
+    expect(await invidious.health(own)).toMatchObject({ ok: false });
+    globalThis.fetch = fakeFetch((url) =>
+      url.includes("/stats")
+        ? { body: { software: { name: "invidious" } } }
+        : { body: video(`${A}/s`) },
+    );
+    expect(await invidious.health(own)).toMatchObject({ ok: true });
+  });
+
   it("discovers servers from the directory and keeps them for hours", async () => {
     store.updateNow((s) => ({ ...s, pool: null }));
     const directory = [

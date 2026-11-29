@@ -271,6 +271,16 @@ button,
   border-color: transparent;
   background: transparent;
 }
+/* A bare button inside a sentence: text with an underline, as a link would be. */
+.inline {
+  display: inline;
+  min-block-size: 0;
+  min-inline-size: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+}
+
 /* A bare button that ends a row sits flush with the right edge of the column. */
 :is(.row, .queue > li) > .bare {
   justify-content: flex-end;

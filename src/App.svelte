@@ -48,6 +48,13 @@
       <p class="quiet">
         Videos, playlists and whole channels. Audio only, and it keeps playing when your screen is off.
       </p>
+      {#if !app.sources.some((s) => s.type === "relay")}
+        <p class="quiet" data-hint="relay">
+          Free servers are often down.
+          <button type="button" class="bare inline" onclick={() => (app.sourcesOpen = true)}>Connect your own relay</button>
+          for dependable playback.
+        </p>
+      {/if}
     </section>
     {/if}
     <LocalFiles />
@@ -56,7 +63,7 @@
   <!-- The player is fixed to the bottom edge; it sits before the long queue so keyboard users reach it first. -->
   <Player />
   {#if playing?.channelId && !app.target}
-    <button type="button" class="more" data-action="more-playing" onclick={() => browseChannel(playing.channelId, playing.author)}>
+    <button type="button" class="more" data-action="more-playing" disabled={app.busy} onclick={() => browseChannel(playing.channelId, playing.author)}>
       <span>More from {playing.author || "this channel"}</span><Icon name="chevron" />
     </button>
   {/if}

@@ -22,6 +22,7 @@ const VIDEOS = {
   aaaaaaaaaaa: { title: "First song", author: "Alice Audio", pitch: 440 },
   bbbbbbbbbbb: { title: "Second song", author: "Alice Audio", pitch: 550 },
   ccccccccccc: { title: "Third song", author: "Alice Audio", pitch: 660 },
+  dQw4w9WgXcQ: { title: "Health check video", author: "Alice Audio", pitch: 330, hidden: true }, // what a health check looks up
   noaudio0000: { title: "A video without audio", author: "Silent Sam", pitch: 0 },
 };
 const SECONDS = 8;
@@ -49,7 +50,7 @@ function tone(pitch) {
 }
 const WAVS = Object.fromEntries(
   Object.entries(VIDEOS)
-    .filter(([, v]) => v.pitch)
+    .filter(([, v]) => v.pitch && !v.hidden)
     .map(([id, v]) => [id, tone(v.pitch)]),
 );
 
@@ -131,7 +132,7 @@ function invidious(port, { down = false } = {}) {
       });
     }
     const videos = Object.entries(VIDEOS)
-      .filter(([, v]) => v.pitch)
+      .filter(([, v]) => v.pitch && !v.hidden)
       .map(([key, v]) => ({
         videoId: key,
         title: v.title,
@@ -162,7 +163,7 @@ function relayServer(mediaPort) {
         return {
           title: url.includes("@mock") || url.includes(CHANNEL) ? "Mock channel" : "Mock playlist",
           entries: Object.entries(VIDEOS)
-            .filter(([, v]) => v.pitch)
+            .filter(([, v]) => v.pitch && !v.hidden)
             .map(([key, v]) => ({
               id: key,
               title: v.title,
