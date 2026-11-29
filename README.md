@@ -2,28 +2,52 @@
 
 Listen to a YouTube video, playlist or channel as audio on your phone, with the screen off.
 
-Paste a link, tap **Play**. It plays through a plain `<audio>` element with lock-screen controls, so playback keeps going when the screen locks (the YouTube embed stops).
+Paste a link, check what it is, tap **Play**. It plays through a plain `<audio>` element with lock-screen controls, so playback keeps going when the screen locks (the YouTube embed stops).
 
-- Videos, playlists and channels; `t=` start offsets are honoured
-- Resumes where you left off
-- Speed 1×–3× with natural pitch, back 15 s / forward 30 s
-- Light and dark mode
-- Fully static, no backend: `index.html`, `app.js`, `manifest.json`, `icon.svg`
+**Use it:** <https://kasparsd.github.io/ypod/>
 
-## Use
+ypod is a small static web app, with no backend of its own. Audio comes from a **source**: a **relay** you run at home (the dependable choice), a named Invidious server, or the free public servers (often down). On iPhone, iPad and Mac an Apple Shortcut adds ypod to the share sheet, so sharing a YouTube link from any app opens ypod with the link loaded.
 
-Open [kasparsd.github.io/ypod](https://kasparsd.github.io/ypod/) on your iPhone, then Share (under the ··· menu on newer iOS) → **Add to Home Screen** for the most reliable background playback.
+## What it does
 
-To host your own copy, fork this repo and enable GitHub Pages, or upload the four files in the repo root (`index.html`, `app.js`, `manifest.json`, `icon.svg`) to any static host. To run locally, serve the folder with any static server, e.g. `python3 -m http.server`.
+- **Video, playlist or channel.** The link is read first and shown as a card; nothing plays until you press a button. `t=` start offsets are honoured.
+- **Play, Play next, Add to queue.** While something plays, a new link can wait its turn.
+- **Resumes** where you left off, per video, and offers to continue the last queue.
+- **Speed 1×–3×** with natural pitch, back 15 s and forward 30 s, and lock-screen controls.
+- **Several sources.** Connect your relay once under **Sources**, switch with a tap, see which ones answer. A stream that fails is asked for again, away from the server that failed.
+- **Your own audio files** play from this device too.
+- **Installable.** Add it to the Home Screen on iOS and Android for the most reliable background playback.
 
-## How it works, and its limits
+## Share a link to it
 
-Browsers can't call YouTube's player endpoints directly (no CORS), so ypod gets audio from free public [Invidious](https://invidious.io) servers. It discovers servers that allow browser access, remembers which are healthy, and fails over to the next one if a stream breaks.
+- **iPhone, iPad, Mac:** add the Apple Shortcut **Play in ypod** from the start screen, then share any YouTube link to it. ypod opens with the link loaded; tap Play. (The Shortcut is built on a Mac: see [the roadmap](docs/roadmap.md) if the card isn't there yet.) iOS asks once whether the Shortcut may send the link to the page; choose **Allow Once**, or **Always Allow**.
+- **Android:** install the app from your browser's menu, then share a YouTube link to **ypod**; long-press the icon for **Paste a link**. Sharing works in Chrome, Edge, Brave and Samsung Internet.
 
-- Public servers go offline often, and YouTube keeps blocking them. Today only one is usable. If playback fails, open Settings → **Check servers**, or add another server address.
-- Using third-party servers to fetch YouTube audio may go against YouTube's terms of service. Use it for personal listening at your own risk.
-- If the creator also publishes a podcast feed, a normal podcast app is the more reliable choice.
+## Connect your own relay
+
+Public servers are free and unreliable: YouTube keeps blocking them. A relay is a small server you run on your home connection, and ypod talks to it with a token. Run it with `npm run relay` or Docker, put HTTPS in front (Tailscale is the easy way), then open **Sources** and enter its address and token. [docs/relay.md](docs/relay.md) has the steps, the protocol and the security notes.
+
+## Limits
+
+- Public servers go offline often. If playback fails, open **Sources** and **Check**, or connect a relay.
+- Fetching YouTube audio through a relay or an Invidious server may go against YouTube's terms of service. Use it for personal listening at your own risk.
+- If the creator also publishes a podcast, a normal podcast app is the more reliable choice.
 
 Not affiliated with or endorsed by YouTube or Google.
 
-See [docs/PLAN.md](docs/PLAN.md) for the design notes and research.
+## Privacy and security
+
+- Sources and tokens live in your browser's local storage and are sent only to their own server. There is no ypod backend.
+- The page loads no remote pictures, fonts or scripts. A strict Content Security Policy forbids inline code and requires Trusted Types, and the page draws nothing when another page frames it.
+- The video you play is known to the source you chose.
+
+## Develop
+
+```bash
+npm install
+npm run dev        # http://localhost:8443/ with a mock relay and mock servers, no YouTube needed
+npm run validate   # lint, svelte-check, unit tests, build and static checks
+npm run e2e        # Playwright end-to-end tests (first run: npm run e2e:install)
+```
+
+The app is Svelte 5 and Vite, built to a static `dist/` and published to GitHub Pages on every push to `main`, and its architecture follows [FediTap](https://github.com/kasparsd/fedi-tap). Details are in [docs/development.md](docs/development.md): sources and backends, the mock world, testing, and the Shortcut build. The relay is in [docs/relay.md](docs/relay.md), open decisions in [docs/roadmap.md](docs/roadmap.md), and dated test evidence in [docs/checkpoints/](docs/checkpoints/).

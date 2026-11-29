@@ -1,0 +1,12 @@
+# Roadmap
+
+Open work that needs the owner's decision or hardware. Plans for work in progress are in `docs/plans/`.
+
+- **Build and sign the Shortcut (owner, on a Mac).** `./build-shortcut.sh` needs Cherri and Apple's `shortcuts` command. It writes `public/Play in ypod.shortcut`; commit it and the page offers it ("Add Apple Shortcut") on the next build. The glyph in `ypod.cherri` (`play`) is a guess: if Cherri rejects it, pick another from its list. Nothing about the Shortcut has been run yet; test it in the iOS Simulator as [development.md](development.md#build-the-shortcut) describes.
+- **Try the relay against real YouTube (owner).** The relay is tested with a fake yt-dlp and the mock world. It has not been run against YouTube, nor has its Docker image been built. Run it at home, connect it, and play a video, a playlist and a channel. [The notes](research/probing-2026-11-09.md) say VISIONOS worked from a residential address on 2026-11-09; yt-dlp decides what works today.
+- **Real iPhone checks (owner).** Lock-screen playback in the browser and as a Home Screen app, auto-advance while locked, the doubled `duration` Safari reported for one stream, and Shortcut → page → Play. The simulator's audio and lock-screen fidelity is limited.
+- **The terms-of-service posture.** A relay you run yourself still fetches YouTube audio outside the official player. The README says "personal listening, at your own risk" and ypod ships no hosted relay. Decide whether that stays enough.
+- **A dedicated origin.** The page is served from `kasparsd.github.io`, shared with every other project there, and now stores relay tokens. A custom domain fixes that, but `github.io` is a public suffix, so moving later means everyone installs again and reconnects. Decide before anyone depends on the installed app. FediTap has the same open item.
+- **A podcast-feed source.** When a channel also publishes a podcast, the feed is the dependable choice. YouTube's channel feeds and most podcast feeds send no CORS headers, so a browser-only backend can't read them; it needs the relay to fetch them (a `/v1/feed` route). Not built.
+- **Prefetch the next item.** Resolve the next queue item while the current one plays, so auto-advance while locked doesn't wait on a request. Not built.
+- **README screenshots.** `docs/images/` is empty: retake them from the mock world (`npm run dev`) once the look is settled, and add the share-sheet picture from the simulator.
