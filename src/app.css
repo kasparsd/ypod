@@ -258,6 +258,11 @@ button,
 .row > * {
   margin-block: 0;
 }
+/* A row that holds a field keeps its button beside it until enlarged text leaves the field under 10rem. */
+.row > .field {
+  flex: 1 1 10rem;
+  min-inline-size: 0;
+}
 header.row {
   flex-wrap: nowrap;
 }

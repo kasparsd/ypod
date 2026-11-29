@@ -28,7 +28,8 @@
 
 <form onsubmit={submit} novalidate>
   <label for="link">YouTube link</label>
-  <div class="field">
+  <div class="row">
+    <div class="field">
     <input
       id="link"
       bind:this={input}
@@ -44,12 +45,13 @@
       aria-invalid={app.problem?.code === "bad-link" || app.problem?.code === "not-youtube"}
       onfocus={(e) => e.currentTarget.select()}
     />
-    {#if canPaste}
-      <button type="button" data-action="paste" onclick={paste} disabled={app.busy}>Paste</button>
-    {/if}
+      {#if canPaste}
+        <button type="button" data-action="paste" onclick={paste} disabled={app.busy}>Paste</button>
+      {/if}
+    </div>
+    <button type="submit" class="primary" data-action="load" disabled={app.busy || !app.input.trim()}>
+      {app.busy ? "Loading…" : "Load"}
+    </button>
   </div>
   {#if pasteFailed}<p class="quiet">Long-press the box and choose Paste.</p>{/if}
-  <button type="submit" class="primary" data-action="load" disabled={app.busy || !app.input.trim()}>
-    {app.busy ? "Loading…" : "Load"}
-  </button>
 </form>
