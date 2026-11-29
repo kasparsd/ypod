@@ -5,7 +5,7 @@
 
   let play = $state();
   const target = $derived(app.target);
-  const queued = $derived(app.queue.length > 0);
+  const queued = $derived(app.queue.length > 0 && !app.finished);
   const isList = $derived(target?.kind !== "video");
   const kind = $derived(
     target?.kind === "video" ? "Video" : target?.kind === "channel" ? "Channel" : "Playlist",

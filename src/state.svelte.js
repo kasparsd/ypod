@@ -36,6 +36,7 @@ export const app = $state({
   target: null, // the loaded link: { kind, parsed, title, author, duration, count, items, t }
   queue: [],
   idx: -1,
+  finished: false, // the queue ran out: it counts as empty, and pausing must not save it again
   title: "",
   author: "",
   playing: false,
@@ -60,7 +61,6 @@ let knownDuration = 0;
 let lastSave = 0;
 let controller = null;
 let slowTimer = 0;
-let finished = false; // the queue ran out: pausing must not save it again
 
 const audio = () => document.getElementById("audio");
 const SILENT = () => new URL("silent.wav", document.baseURI).href;
@@ -266,7 +266,7 @@ const plain = (item) => ({
 
 function saveSession() {
   const item = current();
-  if (finished || !item || item.local) return;
+  if (app.finished || !item || item.local) return;
   store.savePosition(item.id, audio().currentTime);
   store.saveSession({
     queue: app.queue.filter((q) => !q.local).map(plain),
@@ -281,11 +281,13 @@ function saveSession() {
 export function playTarget(mode = "now", from = 0) {
   const target = app.target;
   if (!target) return;
-  // iOS only lets a later source swap play when the element was started inside the tap.
-  unlock();
   // `from` starts a list at the item the person picked; what follows it stays queued.
   const items = target.items.slice(from).map((i) => ({ ...i }));
-  if (mode === "now" || app.queue.length === 0) {
+  // A queue that ran out is an empty one: there is nothing to wait behind.
+  if (mode === "now" || app.queue.length === 0 || app.finished) {
+    // Only starting something takes the audio element for the silent unlock. Queueing behind what is playing
+    // must leave it alone: it would swap the track for the silent clip.
+    unlock();
     app.queue = items;
     app.idx = -1;
     retried = 0;
@@ -341,8 +343,9 @@ function unlock() {
 async function startIndex(i, startAt = 0, fromError = false) {
   if (i < 0 || i >= app.queue.length) {
     if (i >= app.queue.length) {
-      finished = true;
+      app.finished = true;
       audio().pause();
+      if (current()) store.savePosition(current().id, 0); // skipped past the end: next time it starts again
       app.playing = false;
       app.loading = false;
       app.buffering = false;
@@ -352,7 +355,7 @@ async function startIndex(i, startAt = 0, fromError = false) {
     return;
   }
   const token = ++playToken;
-  finished = false;
+  app.finished = false;
   if (!fromError) failed = [];
   app.idx = i;
   app.problem = null;
@@ -389,9 +392,11 @@ async function startIndex(i, startAt = 0, fromError = false) {
   } catch (error) {
     if (token === playToken) {
       app.problem = error?.name === "NotAllowedError" ? tapToPlay() : asProblem(error);
+      // The queue may have been edited since: restart the item that is current now, not the old index.
       app.problem.again = () => {
+        if (!app.queue.length) return;
         unlock();
-        startIndex(i, start, true);
+        startIndex(Math.min(Math.max(app.idx, 0), app.queue.length - 1), start, true);
       };
       app.playing = false;
       app.buffering = false;
@@ -430,6 +435,11 @@ function duration() {
 
 export function togglePlay() {
   const el = audio();
+  if (app.finished && app.queue.length) {
+    unlock();
+    startIndex(Math.max(app.idx, 0));
+    return;
+  }
   if (el.paused)
     el.play().catch((e) => {
       app.problem = asProblem(e);
