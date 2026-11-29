@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { clock, parseYouTube, secureUrl, serverOrigin, sharedLink, startOffset } from "./url.js";
+import {
+  clock,
+  normalizeLink,
+  parseYouTube,
+  secureUrl,
+  serverOrigin,
+  sharedLink,
+  startOffset,
+} from "./url.js";
 
 describe("parseYouTube", () => {
   it("reads videos in every common form", () => {
@@ -97,6 +105,26 @@ describe("serverOrigin and secureUrl", () => {
     ]) {
       expect(serverOrigin(bad)).toBeNull();
     }
+  });
+});
+
+describe("normalizeLink", () => {
+  it("takes the link out of words, upgrades http and adds a missing scheme", () => {
+    expect(normalizeLink("Cool song https://youtu.be/a2yHORIkYIk?t=5 so good")).toBe(
+      "https://youtu.be/a2yHORIkYIk?t=5",
+    );
+    expect(normalizeLink("http://youtu.be/a2yHORIkYIk")).toBe("https://youtu.be/a2yHORIkYIk");
+    expect(normalizeLink("youtu.be/a2yHORIkYIk")).toBe("https://youtu.be/a2yHORIkYIk");
+    expect(normalizeLink("www.youtube.com/watch?v=a2yHORIkYIk")).toBe(
+      "https://www.youtube.com/watch?v=a2yHORIkYIk",
+    );
+    expect(normalizeLink("  m.youtube.com/@somebody ")).toBe("https://m.youtube.com/@somebody");
+  });
+  it("leaves anything else for the caller to reject", () => {
+    expect(normalizeLink("just words")).toBe("just words");
+    expect(normalizeLink("example.com/x")).toBe("example.com/x");
+    expect(normalizeLink(undefined)).toBe("");
+    expect(parseYouTube(normalizeLink("Listen: youtu.be/a2yHORIkYIk"))).toBeNull(); // not at the start: words, no link
   });
 });
 

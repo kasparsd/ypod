@@ -22,6 +22,10 @@
   });
 
   $effect(() => {
+    document.title = app.queue.length && app.title ? `${app.title} · ypod` : "ypod";
+  });
+
+  $effect(() => {
     // The dock is fixed, so the page keeps room for it.
     document.body.classList.toggle("has-dock", app.queue.length > 0);
   });
@@ -35,20 +39,23 @@
   <TargetCard />
   <ResumeCard />
   {#if view === "start"}
+    {#if !app.problem && !app.busy}
     <section>
       <p><strong>Paste a YouTube link, then tap Play.</strong></p>
       <p class="quiet">
         Videos, playlists and whole channels. Audio only, and it keeps playing when your screen is off.
       </p>
     </section>
+    {/if}
     <ShortcutCard />
     <LocalFiles />
   {/if}
   <InstallTip />
+  <!-- The player is fixed to the bottom edge; it sits before the long queue so keyboard users reach it first. -->
+  <Player />
   <Queue />
   <footer class="quiet">
     ypod is open source. <a href="https://github.com/kasparsd/ypod" target="_blank" rel="noopener noreferrer">View on GitHub</a>
   </footer>
 </main>
-<Player />
 <SourcesSheet open={app.sourcesOpen} onclose={() => (app.sourcesOpen = false)} />

@@ -57,6 +57,20 @@ export function serverOrigin(value) {
 const ID = /^[\w-]{11}$/u;
 const LIST = /^[\w-]{2,80}$/u;
 
+const YOUTUBE_HOST = /^(?:(?:www|m|music)\.)?(?:youtube\.com|youtu\.be|youtube-nocookie\.com)\//iu;
+
+/**
+ * What a person typed or pasted, as the link it holds: the first web link inside words ("Cool song
+ * https://youtu.be/…"), `http` upgraded to `https`, and a YouTube address without a scheme given one.
+ * Anything else comes back trimmed, for the caller to reject.
+ */
+export function normalizeLink(raw) {
+  const text = typeof raw === "string" ? raw.trim() : "";
+  const found = /https?:\/\/[^\s<>"']+/iu.exec(text)?.[0];
+  if (found) return found.replace(/^http:/iu, "https:");
+  return YOUTUBE_HOST.test(text) ? `https://${text}` : text;
+}
+
 /** `331`, `331s` or `1h2m3s` to seconds. */
 export function startOffset(value) {
   if (!value) return 0;

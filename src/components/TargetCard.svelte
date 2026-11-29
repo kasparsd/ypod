@@ -2,7 +2,13 @@
   import { app, clearTarget, playTarget } from "../state.svelte.js";
   import { clock } from "../lib/url.js";
 
+  let play = $state();
   const target = $derived(app.target);
+
+  // Once a link has been read, the next thing to do is Play: keyboard and screen reader users land on it.
+  $effect(() => {
+    if (target) play?.focus();
+  });
   const queued = $derived(app.queue.length > 0);
   const kind = $derived(
     target?.kind === "video" ? "Video" : target?.kind === "channel" ? "Channel" : "Playlist",
@@ -20,7 +26,7 @@
     <h2>{target.title || target.items[0]?.id}</h2>
     {#if meta}<p class="quiet">{meta}</p>{/if}
     {#if target.t}<p class="quiet">Starts at {clock(target.t)}</p>{/if}
-    <button type="button" class="primary" data-action="play" onclick={() => playTarget("now")}>Play</button>
+    <button type="button" class="primary" data-action="play" bind:this={play} onclick={() => playTarget("now")}>Play</button>
     <div class="actions">
       {#if queued}
         <button type="button" data-action="next" onclick={() => playTarget("next")}>Play next</button>

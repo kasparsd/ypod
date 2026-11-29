@@ -1,4 +1,5 @@
 <script>
+  import { normalizeLink, parseYouTube } from "../lib/url.js";
   import { app, loadLink } from "../state.svelte.js";
 
   let input = $state();
@@ -18,6 +19,13 @@
       pasteFailed = true;
       input?.focus();
     }
+  }
+
+  // A link pasted into the field opens at once, as with Paste.
+  function pasted() {
+    setTimeout(() => {
+      if (parseYouTube(normalizeLink(app.input))) loadLink();
+    });
   }
 
   function submit(event) {
@@ -41,7 +49,8 @@
       autocapitalize="off"
       autocorrect="off"
       spellcheck="false"
-      placeholder="Paste a video, playlist or channel link"
+      placeholder="Video, playlist or channel"
+        onpaste={pasted}
       aria-invalid={app.problem?.code === "bad-link" || app.problem?.code === "not-youtube"}
       onfocus={(e) => e.currentTarget.select()}
     />
@@ -49,7 +58,10 @@
         <button type="button" data-action="paste" onclick={paste} disabled={app.busy}>Paste</button>
       {/if}
     </div>
-    <button type="submit" class="primary" data-action="load" disabled={app.busy || !app.input.trim()}>
+    <button
+      type="submit"
+      class:primary={!app.target}
+      data-action="load" disabled={app.busy || !app.input.trim()}>
       {app.busy ? "Loading…" : "Load"}
     </button>
   </div>

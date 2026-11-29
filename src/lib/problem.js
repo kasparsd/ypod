@@ -56,7 +56,7 @@ export const noAudio = () =>
   new Problem(
     "no-audio",
     "No audio to play",
-    "This video has no audio your iPhone can play. Try another one.",
+    "This video has no audio your device can play. Try another one.",
     {
       retry: false,
     },
@@ -172,6 +172,17 @@ export const storageBlocked = () =>
     },
   );
 
+export const cantPlay = (detail) =>
+  new Problem(
+    "cant-play",
+    "Can't play this",
+    "Your browser couldn't play that stream. Try again, or try another source in Settings.",
+    {
+      detail,
+      settings: true,
+    },
+  );
+
 export const generic = (detail) =>
   new Problem("generic", "Something went wrong", "Try again.", { detail });
 
@@ -179,6 +190,7 @@ export const generic = (detail) =>
 export function asProblem(error) {
   if (error instanceof Problem) return error;
   if (error?.name === "NotAllowedError") return tapToPlay();
+  if (error?.name === "NotSupportedError") return cantPlay(error.message);
   if (error?.name === "AbortError") return generic("Cancelled");
   if (typeof navigator !== "undefined" && navigator.onLine === false) return offline();
   return generic(error?.message);

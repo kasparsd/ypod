@@ -5,7 +5,7 @@
   const problem = $derived(app.problem);
 </script>
 
-<div class="slot" aria-live="assertive">
+<div class="slot">
   {#if problem}
     <div class="problem" role="alert">
       <p><strong>{problem.title}</strong> {problem.text}</p>

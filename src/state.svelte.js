@@ -2,6 +2,7 @@
 // nothing here knows a protocol (src/lib/sources.js is the seam) and nothing in src/lib/ touches
 // the page, except the one <audio> element this file drives.
 
+import { tick } from "svelte";
 import { fresh } from "./lib/audio-url.js";
 import {
   asProblem,
@@ -18,7 +19,7 @@ import {
 import { setRequestSignal } from "./lib/signal.js";
 import { allSources, backendFor, detect, findSource, makeSource, PUBLIC } from "./lib/sources.js";
 import * as store from "./lib/store.js";
-import { clock, httpsUrl, parseYouTube, sharedLink } from "./lib/url.js";
+import { clock, httpsUrl, normalizeLink, parseYouTube, sharedLink } from "./lib/url.js";
 
 export const RATES = [1, 1.25, 1.5, 1.75, 2, 2.5, 3];
 const REFRESH_AFTER = 3600e3;
@@ -59,6 +60,7 @@ let knownDuration = 0;
 let lastSave = 0;
 let controller = null;
 let slowTimer = 0;
+let finished = false; // the queue ran out: pausing must not save it again
 
 const audio = () => document.getElementById("audio");
 const SILENT = () => new URL("silent.wav", document.baseURI).href;
@@ -102,13 +104,20 @@ async function runTask(work) {
 
 export function cancel() {
   controller?.abort();
+  focus("[data-action=load]");
+}
+
+/** Moves focus once the page has drawn what it just changed, so keyboard and screen reader users aren't left on <body>. */
+async function focus(selector) {
+  await tick();
+  document.querySelector(selector)?.focus();
 }
 
 // ---------------------------------------------------------------- loading a link
 
 /** Reads a link and shows what it is, ready to play. Nothing plays until a button is pressed. */
 export async function loadLink(raw = app.input) {
-  const text = String(raw ?? "").trim();
+  const text = normalizeLink(raw);
   app.status = "";
   app.target = null;
   if (!httpsUrl(text)) {
@@ -125,6 +134,7 @@ export async function loadLink(raw = app.input) {
     return;
   }
   app.input = text;
+  say("Loading…");
   await runTask(async () => {
     const source = currentSource();
     const backend = backendFor(source);
@@ -151,6 +161,7 @@ export async function loadLink(raw = app.input) {
     };
     if (parsed.kind === "video") {
       app.target = await video();
+      announce();
       return;
     }
     let found;
@@ -160,6 +171,7 @@ export async function loadLink(raw = app.input) {
       // A video inside a playlist still plays on its own when the playlist can't be read.
       if (parsed.kind === "video+list") {
         app.target = await video();
+        announce();
         return;
       }
       throw error;
@@ -180,7 +192,19 @@ export async function loadLink(raw = app.input) {
       t: parsed.kind === "video+list" ? (parsed.t ?? 0) : 0,
       items,
     };
+    announce();
   });
+  if (app.problem) say("");
+}
+
+/** What a screen reader hears when a link has been read; the card itself takes focus. */
+function announce() {
+  const t = app.target;
+  say(
+    t.kind === "video"
+      ? `Loaded ${t.title}${t.author ? ` by ${t.author}` : ""}.`
+      : `Loaded ${t.kind} ${t.title}, ${t.count} videos.`,
+  );
 }
 
 export function clearTarget() {
@@ -200,7 +224,7 @@ const plain = (item) => ({
 
 function saveSession() {
   const item = current();
-  if (!item || item.local) return;
+  if (finished || !item || item.local) return;
   store.savePosition(item.id, audio().currentTime);
   store.saveSession({
     queue: app.queue.filter((q) => !q.local).map(plain),
@@ -223,7 +247,9 @@ export function playTarget(mode = "now") {
     app.idx = -1;
     retried = 0;
     app.target = null;
+    app.input = "";
     startIndex(0, target.t || 0);
+    focus("[data-action=toggle]");
     return;
   }
   if (mode === "next") app.queue.splice(app.idx + 1, 0, ...items);
@@ -234,7 +260,9 @@ export function playTarget(mode = "now") {
     }`,
   );
   app.target = null;
+  app.input = "";
   saveSession();
+  focus("[data-action=toggle]");
 }
 
 /** Play audio files from this device (they can't be resumed after a reload). */
@@ -270,12 +298,18 @@ function unlock() {
 async function startIndex(i, startAt = 0, fromError = false) {
   if (i < 0 || i >= app.queue.length) {
     if (i >= app.queue.length) {
+      finished = true;
+      audio().pause();
       app.playing = false;
+      app.loading = false;
+      app.buffering = false;
+      store.saveSession(null);
       say("Finished. Nothing more in the queue.");
     }
     return;
   }
   const token = ++playToken;
+  finished = false;
   if (!fromError) failed = [];
   app.idx = i;
   app.problem = null;
@@ -316,6 +350,8 @@ async function startIndex(i, startAt = 0, fromError = false) {
         startIndex(i, start, true);
       };
       app.playing = false;
+      app.buffering = false;
+      say("");
     }
   } finally {
     if (token === playToken) app.loading = false;
@@ -368,7 +404,7 @@ export const seek = (seconds) => {
   app.elapsed = seconds;
 };
 export function previous() {
-  if (audio().currentTime > 5) seek(0);
+  if (audio().currentTime > 5 || app.idx <= 0) seek(0);
   else startIndex(app.idx - 1);
 }
 export const next = () => startIndex(app.idx + 1);
@@ -386,7 +422,14 @@ export const cycleRate = () => setRate(RATES[(RATES.indexOf(app.rate) + 1) % RAT
 
 function setMediaSession(item) {
   if (!("mediaSession" in navigator)) return;
-  navigator.mediaSession.metadata = new MediaMetadata({ title: item.title, artist: item.author });
+  // No thumbnail: it would come from the source's server. The app's own icon keeps the lock screen from looking empty.
+  navigator.mediaSession.metadata = new MediaMetadata({
+    title: item.title,
+    artist: item.author,
+    artwork: [
+      { src: new URL("icon-512.png", document.baseURI).href, sizes: "512x512", type: "image/png" },
+    ],
+  });
   const handler = (action, fn) => {
     try {
       navigator.mediaSession.setActionHandler(action, fn);
@@ -488,6 +531,9 @@ export function initPlayer() {
       say("Reconnecting…");
       startIndex(app.idx, el.currentTime || 0, true);
     } else {
+      app.buffering = false;
+      app.loading = false;
+      say("");
       app.problem = new Problem(
         "media",
         "Playback keeps failing",

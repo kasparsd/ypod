@@ -53,7 +53,7 @@ test("connect a relay with its token, then play through it", async ({ page, base
 
   await token.fill(TOKEN);
   await page.locator("button[data-action=connect]").click();
-  await expect(page.locator("[data-source]").first()).toHaveAttribute("aria-current", "true");
+  await expect(page.locator("[data-source]").first().locator("[aria-current=true]")).toHaveCount(1);
   await expect(page.locator("[data-source]").first()).toContainText(new URL(w.relay).host);
   await page.getByRole("button", { name: "Close" }).click();
 
@@ -79,7 +79,7 @@ test("a relay playlist works too, and a relay survives a reload", async ({ page,
   await page.reload();
   await expect(page.locator("main[data-ready=true]")).toBeVisible();
   await openSources(page);
-  await expect(page.locator(`[data-source="${w.relay}"]`)).toHaveAttribute("aria-current", "true");
+  await expect(page.locator(`[data-source="${w.relay}"] [aria-current=true]`)).toHaveCount(1);
   await page.getByRole("button", { name: "Close" }).click();
   await load(page, "https://www.youtube.com/playlist?list=PLmock1");
   await expect(page.locator("section.target")).toContainText("3 videos");
@@ -121,10 +121,14 @@ test("a named Invidious server can be added, chosen and removed", async ({ page,
   await page.getByLabel("Add a server").fill(w.good);
   await page.locator("button[data-action=connect]").click();
   const added = page.locator(`[data-source="${w.good}"]`);
-  await expect(added).toHaveAttribute("aria-current", "true");
+  await expect(added.locator("[aria-current=true]")).toHaveCount(1);
   await added.locator("button[data-action=remove-source]").click();
+  await page.locator("button[data-action=cancel-remove]").click(); // asked first, and can be declined
+  await expect(added).toBeVisible();
+  await added.locator("button[data-action=remove-source]").click();
+  await page.locator("button[data-action=confirm-remove]").click();
   await expect(page.locator(`[data-source="${w.good}"]`)).toHaveCount(0);
-  await expect(page.locator("[data-source=public]")).toHaveAttribute("aria-current", "true");
+  await expect(page.locator("[data-source=public] [aria-current=true]")).toHaveCount(1);
 });
 
 test("a saved relay whose token stops working is reported when playing", async ({

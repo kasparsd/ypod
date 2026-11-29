@@ -12,7 +12,13 @@
   });
 </script>
 
-<dialog bind:this={dialog} aria-labelledby="sheet-title" onclose={() => onclose?.()}>
+<!-- A tap on the backdrop (the dialog element itself, outside its content) closes the sheet; Escape is built in. -->
+<dialog
+  bind:this={dialog}
+  aria-labelledby="sheet-title"
+  onclose={() => onclose?.()}
+  onclick={(event) => event.target === dialog && dialog.close()}
+>
   {#if open}
     <div class="sheet">
       <div class="row title">

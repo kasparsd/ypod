@@ -6,8 +6,8 @@ ypod looks like a clean, well-made web page that uses the browser's own elements
 
 - **Reuse before inventing.** Style the HTML elements first (`h1`, `p`, `label`, `input`, `button`, `details`, `dialog`). A class exists only where an element alone can't do the job: `.row`, `.field`, `.actions`, `.list`, `.card`, `.problem`, `.quiet`, `.primary`, `.bare`, `.dock`.
 - **Monochrome.** System colours only (`Canvas`, `CanvasText` and mixes of the two), light and dark from `color-scheme`. There is no brand colour: the one filled button on a screen area is `CanvasText` with a `Canvas` label, so the primary action is the inverted one. The only other colour is the red of an error.
-- **One prominent action per screen area.** Load, Play, Continue, Connect and the player's play/pause are filled. Everything else that acts is a bordered, tinted button.
-- **No decoration.** No shadows, gradients, emoji, tinted boxes or side borders. A tint means "this can be pressed". A card holds one object: the link just read, or the queue to continue. The current choice (the selected source, the playing queue row) is a full outline in `CanvasText`, bold, and a check mark where there is room, never a stripe on one edge.
+- **One prominent action per screen area.** Whatever the person should do next is the filled button: Load while the field is the thing to act on, Play once a link has been read (Load is then a bordered button), Continue, Connect, and the player's play/pause. Everything else that acts is a bordered, tinted button.
+- **No decoration.** No shadows, gradients, emoji, tinted boxes or side borders. A tint means "this can be pressed". A card holds one object: the link just read, or the queue to continue. The current choice (the selected source, the playing queue row) is a full outline in `CanvasText`, bold, with `aria-current="true"` on the button itself, and a check mark in the sources list, never a stripe on one edge.
 - **State is told in one place each.** A status is one quiet line under the form (`role="status"`); an error is the `.problem` card (a danger outline, a bold first line, what to do in a `details`, buttons); a source's health is words ("Answers", "Not responding"), not a coloured dot.
 - **Two font sizes** (1rem, 0.875rem), **two weights** (400, 600), **four spaces** (0.5, 1, 1.5, 2.5rem), **one radius** (0.5rem), **one border** (1px, `CanvasText` at 45%), **one focus ring** (2px `CanvasText`).
 - **44 px targets, `rem` sizes, system fonts.** The browser's text size scales everything.
@@ -17,7 +17,7 @@ ypod looks like a clean, well-made web page that uses the browser's own elements
 
 | Part | Element and classes |
 |---|---|
-| Header | `header.row`: the name as an `h1` at body size and weight 600, and the source as a `.bare` button with a caret. A pulsing dot shows while a link is read |
+| Header | `header.row`: the name as an `h1` at body size and weight 600, and a bare **Settings** button. The active source is shown inside Settings, not in the header. A pulsing dot shows while a link is read |
 | Link field | `.field`: an input with a small Paste button inside its trailing end, then the primary Load |
 | Loaded link | `section.card`: kind and title, a primary Play, and `.actions` (Play next, Add to queue, Clear) |
 | Problem | `.problem`, with `role="alert"` |
@@ -26,3 +26,13 @@ ypod looks like a clean, well-made web page that uses the browser's own elements
 | Settings | A bottom-docked `dialog` with `ul.list`: a pick button (check mark, name, kind and health) with Check and Remove beside it |
 
 New screens are built from these before anything new is added. A new class needs a screen that can't be built without it.
+
+## Accessibility
+
+- **Announce, then move focus.** A status line (`p[role="status"]`) says what happened: "Loading…", "Loaded First song by Alice Audio.", "Added to the queue.", "Finished." It is always in the page; empty, it is clipped out of view, never `display: none`, so what is put into it is announced. The error card is `role="alert"` and is not also a live region.
+- **Focus is never left on `<body>`.** After a link is read, focus goes to Play. After Play, Play next or Add to queue it goes to the player's play/pause button. Cancelling returns it to Load. The player sits in the page before the queue, so a long queue doesn't come before it in the tab order.
+- **The docked player never covers focus.** `scroll-padding-block-end` equals the room the page keeps for it, and the player's controls wrap at large text instead of running off the screen.
+- **Names carry what is shown.** The seek slider has `aria-valuetext` ("1:05 of 3:20"), the skip buttons are named "−15 seconds" and "+30 seconds", and the per-source buttons name their source ("Check home.example.net").
+- **Fields name their own errors.** A refused token marks the token field, not the server field; each field points at the error with `aria-describedby`. The token field takes focus when it appears.
+- **Forced colours.** The filled button keeps its inverted look with `forced-color-adjust: none`, because the backplate the browser paints behind its label would otherwise match the label.
+- **The sheet** is a native `dialog`: Escape and a tap on the backdrop close it and focus returns to what opened it. Removing a source asks first.
