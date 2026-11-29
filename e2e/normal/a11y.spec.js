@@ -306,6 +306,10 @@ test("nothing jumps while a link loads: the field keeps its size and a placehold
           h: Math.round(b.height),
         };
       });
+  // widths depend on the font, so also pin what decides them: the weight must not change between states
+  const weight = () =>
+    page.locator("[data-action=load]").evaluate((el) => getComputedStyle(el).fontWeight);
+  const weightBefore = await weight();
   const before = {
     load: await rect("[data-action=load]"),
     field: await rect(".field"),
@@ -327,4 +331,5 @@ test("nothing jumps while a link loads: the field keeps its size and a placehold
   expect(card.y).toBe(holder.y); // the card arrives where the placeholder was
   expect(Math.abs(card.h - holder.h)).toBeLessThan(40); // and about as tall
   expect(await rect("[data-action=load]")).toEqual(before.load);
+  expect(await weight()).toBe(weightBefore); // filled before, outlined after: the same weight, so the same width
 });

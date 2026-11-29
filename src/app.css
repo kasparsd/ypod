@@ -749,6 +749,13 @@ body.has-dock .pill {
   }
 }
 
+/* Load changes from filled to outlined when a card arrives. It keeps one weight and a floor on its width, so the
+   field beside it never resizes at that moment (bold and regular text differ in width in most fonts). */
+[data-action="load"] {
+  min-inline-size: 5rem;
+  font-weight: 600;
+}
+
 /* "More from {channel}": a full-width button under Play, label at the start and a chevron at the end,
    so it reads as somewhere to go. */
 .more {
